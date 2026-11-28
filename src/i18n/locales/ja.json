@@ -160,6 +160,22 @@
 			"compressionHint": "圧縮するとダウンロードは小さくなりますが、ゲーム内で各ファイルを初めて読み込むときに時間がかかります。画像、音声、動画、フォントは再圧縮されません。",
 			"maxSizeLabel": "最大アーカイブサイズ（MB）",
 			"maxSizeHint": "これより大きいフォルダーは複数のアーカイブに分割されます。既定は300 MB。"
+		},
+		"mods": {
+			"title": "Mod と DLC",
+			"description": "プレイヤーがこのゲームに Mod を追加できるかどうかと、ゲームに同梱する公式 DLC。どちらもゲームの名前とバージョンを示す package.json が必要です。",
+			"allowLabel": "Mod を許可",
+			"allowHint": "オフ：プレイヤーの Mod は読み込まれませんが、公式 DLC は読み込まれます。オン：ゲームの package.json（roves.mods）が決め、指定がなければ Mod は許可されます。",
+			"dlcLabel": "公式 DLC",
+			"dlcHint": "ゲームの隣の dlc フォルダーに同梱されます。DLC プロジェクトのフォルダー（先にパックされ、ゲームのプロジェクトに登録されます）または登録済みの .rovesmod ファイルを追加します。",
+			"addDlcFolder": "DLC フォルダーを追加",
+			"addDlcFile": ".rovesmod ファイルを追加",
+			"addDlcTitle": "DLC を選択",
+			"removeDlc": "この DLC を削除",
+			"projectDirLabel": "ゲームのプロジェクトフォルダー",
+			"projectDirHint": "ゲームの package.json があるフォルダー。ゲームの名前とバージョンを示し、DLC を登録します。",
+			"projectDirAuto": "ビルドフォルダーの上位から自動で検出",
+			"projectDirTitle": "ゲームのプロジェクトフォルダーを選択"
 		}
 	},
 	"generating": {
@@ -205,5 +221,73 @@
 		"downloadLatest": "最新バージョンをダウンロード",
 		"cacheSize": "ダウンロード済みのプレイヤー",
 		"clearCache": "キャッシュを削除"
+	},
+	"screens": {
+		"game": "ゲーム",
+		"mods": "Mod と DLC"
+	},
+	"mods": {
+		"title": "Mod と DLC",
+		"description": "ゲーム用の Mod または DLC プロジェクトを作成し、パッケージ化されたゲームでチェックし、.rovesmod ファイルにパックして、ゲームで試せます。",
+		"errorTitle": "問題が発生しました",
+		"noFolder": "フォルダーが選択されていません",
+		"kind": {
+			"mod": "Mod",
+			"dlc": "DLC"
+		},
+		"create": {
+			"title": "アドオンを作成",
+			"description": "1 つのゲーム用の新しい TypeScript プロジェクト。すぐにビルドできます。",
+			"kindLabel": "種類",
+			"gamePackageLabel": "パッケージ化されたゲーム",
+			"gamePackageHint": "展開済みのゲームの Roves パッケージ（実行ファイルがあるフォルダー）。Mod 対応で作成されている必要があります。",
+			"gameProjectLabel": "ゲームのソースプロジェクト",
+			"gameProjectHint": "package.json があるゲームのプロジェクトフォルダー。",
+			"nameLabel": "名前",
+			"namePlaceholder": "新しいエンディング",
+			"idLabel": "ID",
+			"idHint": "一意で変わらない npm パッケージ名（例：@me/new-ending）。変更するまで名前から自動入力されます。",
+			"descriptionLabel": "説明",
+			"authorLabel": "作者",
+			"locationLabel": "作成先",
+			"locationHintMod": "プロジェクトは ID の名前の新しいフォルダーに作成されます。",
+			"locationHintDlc": "プロジェクトは ID の名前の新しいフォルダーに作成されます。空のままにすると、ゲームのプロジェクトの dlc-src フォルダーに作成されます。",
+			"locationDefaultDlc": "ゲームのプロジェクトの dlc-src フォルダー",
+			"targetPreview": "新しいフォルダー：",
+			"gitLabel": "git リポジトリを初期化",
+			"installLabel": "npm パッケージをインストール（npm が必要）",
+			"createButton": "作成",
+			"creating": "作成中…",
+			"created": "プロジェクトを作成しました",
+			"openCreated": "開く"
+		},
+		"open": {
+			"title": "アドオンを開く",
+			"description": "package.json がある Mod または DLC のプロジェクトフォルダー。",
+			"browse": "アドオンのフォルダーを開く…",
+			"browseTitle": "アドオンのフォルダーを選択",
+			"noPackageJson": "{{dir}} に package.json がありません。",
+			"coverAlt": "カバー画像",
+			"gameLine": "対象：{{name}} {{version}}",
+			"noGame": "package.json にゲームが指定されていません（roves.game）。",
+			"packagedGameLabel": "パッケージ化されたゲーム",
+			"packagedGameHint": "アドオンのチェックと試用に使う、展開済みのゲームの Roves パッケージ。",
+			"check": "チェック",
+			"checking": "チェック中…",
+			"compatible": "互換性あり",
+			"incompatible": "互換性なし",
+			"notChecked": "プレイヤーのみがチェック：{{items}}",
+			"tryInGame": "ゲームで試す",
+			"stop": "停止",
+			"devRunning": "このフォルダーを読み込んだ状態でゲームが実行中です。overrides/ の変更はすぐに反映され、その他の変更ではゲームが再起動します。",
+			"outDirLabel": "出力フォルダー",
+			"projectDirLabel": "ゲームのプロジェクトフォルダー",
+			"projectDirHint": "DLC が登録される場所（roves-dlc.json）。",
+			"projectDirAuto": "DLC フォルダーの上位から自動で検出",
+			"pack": "パック",
+			"packing": "パック中…",
+			"packed": "パックしました",
+			"registered": " {{file}} に登録しました。"
+		}
 	}
 }

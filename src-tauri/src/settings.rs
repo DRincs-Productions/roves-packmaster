@@ -63,6 +63,29 @@ impl Default for ContentSettings {
     }
 }
 
+/// Mods and official DLC of the desktop packages (mirrors `src/lib/settings.ts`'s
+/// `ModsSettings`): `roves bundle --no-mods`, `--dlc` (repeatable) and `--project-dir`.
+/// Absent in older stored settings: mods allowed (the game's `package.json` decides), no DLC,
+/// the project folder found above the content dir.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct ModsSettings {
+    pub allow_mods: bool,
+    /// DLC project folders or registered `.rovesmod` files.
+    pub dlc: Vec<String>,
+    pub project_dir: Option<String>,
+}
+
+impl Default for ModsSettings {
+    fn default() -> Self {
+        ModsSettings {
+            allow_mods: true,
+            dlc: Vec::new(),
+            project_dir: None,
+        }
+    }
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PluginSettings {
@@ -141,6 +164,8 @@ pub struct PackmasterSettings {
     pub icon: IconSettings,
     #[serde(default)]
     pub content: ContentSettings,
+    #[serde(default)]
+    pub mods: ModsSettings,
 }
 
 impl PortableSettings {
@@ -161,5 +186,23 @@ impl InstallerSettings {
             "linux" => &self.linux,
             _ => &self.macos,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mods_settings_default_when_missing() {
+        let mods: ModsSettings = serde_json::from_str("{}").unwrap();
+        assert!(mods.allow_mods);
+        assert!(mods.dlc.is_empty());
+        assert_eq!(mods.project_dir, None);
+        let mods: ModsSettings =
+            serde_json::from_str(r#"{"allowMods":false,"dlc":["a","b.rovesmod"],"projectDir":"game"}"#).unwrap();
+        assert!(!mods.allow_mods);
+        assert_eq!(mods.dlc, ["a", "b.rovesmod"]);
+        assert_eq!(mods.project_dir.as_deref(), Some("game"));
     }
 }

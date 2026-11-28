@@ -160,6 +160,22 @@
 			"compressionHint": "La compresión reduce la descarga pero cuesta tiempo la primera vez que se lee cada archivo en el juego. Las imágenes, el audio, el vídeo y las fuentes nunca se vuelven a comprimir.",
 			"maxSizeLabel": "Contenedor más grande (MB)",
 			"maxSizeHint": "Las carpetas más grandes se dividen en varios contenedores. Por defecto 300 MB."
+		},
+		"mods": {
+			"title": "Mods y DLC",
+			"description": "Si los jugadores pueden añadir mods a este juego y los DLC oficiales que se distribuyen con él. Ambos necesitan el package.json del juego, que indica su nombre y versión.",
+			"allowLabel": "Permitir mods",
+			"allowHint": "Desactivado: los mods de los jugadores nunca se cargan, pero tus DLC oficiales sí. Activado: decide el package.json del juego (roves.mods), y los mods se permiten si no dice nada.",
+			"dlcLabel": "DLC oficiales",
+			"dlcHint": "Se distribuyen en una carpeta dlc junto al juego. Añade la carpeta de un proyecto DLC (primero se empaqueta y se registra en el proyecto del juego) o un archivo .rovesmod registrado.",
+			"addDlcFolder": "Añadir carpeta de DLC",
+			"addDlcFile": "Añadir archivo .rovesmod",
+			"addDlcTitle": "Elige un DLC",
+			"removeDlc": "Quitar este DLC",
+			"projectDirLabel": "Carpeta del proyecto del juego",
+			"projectDirHint": "La carpeta con el package.json del juego, que indica su nombre y versión y registra sus DLC.",
+			"projectDirAuto": "Se busca automáticamente encima de la carpeta de la build",
+			"projectDirTitle": "Elige la carpeta del proyecto del juego"
 		}
 	},
 	"generating": {
@@ -205,5 +221,73 @@
 		"downloadLatest": "Descargar la última versión",
 		"cacheSize": "Reproductores descargados",
 		"clearCache": "Vaciar caché"
+	},
+	"screens": {
+		"game": "Juego",
+		"mods": "Mods y DLC"
+	},
+	"mods": {
+		"title": "Mods y DLC",
+		"description": "Crea un proyecto de mod o DLC para un juego, compruébalo con un juego empaquetado, empaquétalo en un archivo .rovesmod y pruébalo en el juego.",
+		"errorTitle": "Algo salió mal",
+		"noFolder": "Ninguna carpeta elegida",
+		"kind": {
+			"mod": "Mod",
+			"dlc": "DLC"
+		},
+		"create": {
+			"title": "Crear un complemento",
+			"description": "Un nuevo proyecto TypeScript para un juego, listo para compilar.",
+			"kindLabel": "Tipo",
+			"gamePackageLabel": "Juego empaquetado",
+			"gamePackageHint": "El paquete Roves del juego, descomprimido (la carpeta con su ejecutable), creado con soporte para mods.",
+			"gameProjectLabel": "Proyecto fuente del juego",
+			"gameProjectHint": "La carpeta del proyecto del juego, con su package.json.",
+			"nameLabel": "Nombre",
+			"namePlaceholder": "Nuevo final",
+			"idLabel": "Id",
+			"idHint": "Un nombre de paquete npm, único y estable, por ejemplo @me/nuevo-final. Se rellena a partir del nombre hasta que lo cambies.",
+			"descriptionLabel": "Descripción",
+			"authorLabel": "Autor",
+			"locationLabel": "Crear en",
+			"locationHintMod": "El proyecto va en una carpeta nueva con el nombre del id.",
+			"locationHintDlc": "El proyecto va en una carpeta nueva con el nombre del id. Déjalo vacío para crearlo en la carpeta dlc-src del proyecto del juego.",
+			"locationDefaultDlc": "La carpeta dlc-src del proyecto del juego",
+			"targetPreview": "Carpeta nueva:",
+			"gitLabel": "Inicializar un repositorio git",
+			"installLabel": "Instalar los paquetes npm (necesita npm)",
+			"createButton": "Crear",
+			"creating": "Creando…",
+			"created": "Proyecto creado",
+			"openCreated": "Abrirlo"
+		},
+		"open": {
+			"title": "Abrir un complemento",
+			"description": "La carpeta de un proyecto de mod o DLC, con su package.json.",
+			"browse": "Abrir carpeta del complemento…",
+			"browseTitle": "Elige la carpeta de un complemento",
+			"noPackageJson": "{{dir}} no tiene package.json.",
+			"coverAlt": "Imagen de portada",
+			"gameLine": "Para {{name}} {{version}}",
+			"noGame": "No hay juego indicado en package.json (roves.game).",
+			"packagedGameLabel": "Juego empaquetado",
+			"packagedGameHint": "Un paquete Roves del juego, descomprimido, con el que comprobar el complemento y en el que probarlo.",
+			"check": "Comprobar",
+			"checking": "Comprobando…",
+			"compatible": "Compatible",
+			"incompatible": "No compatible",
+			"notChecked": "Solo lo comprueba el reproductor: {{items}}",
+			"tryInGame": "Probar en el juego",
+			"stop": "Detener",
+			"devRunning": "El juego se está ejecutando con esta carpeta cargada. Los cambios en overrides/ se ven al instante; los demás reinician el juego.",
+			"outDirLabel": "Carpeta de salida",
+			"projectDirLabel": "Carpeta del proyecto del juego",
+			"projectDirHint": "Donde se registra el DLC (roves-dlc.json).",
+			"projectDirAuto": "Se busca automáticamente encima de la carpeta del DLC",
+			"pack": "Empaquetar",
+			"packing": "Empaquetando…",
+			"packed": "Empaquetado",
+			"registered": " Registrado en {{file}}."
+		}
 	}
 }

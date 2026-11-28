@@ -131,9 +131,11 @@ without being able to try an option that can't work here.
   used, so the cache size/clear controls keep working). Since engine v0.9.0 the assets are the
   CEF players: `roves_shell_<platform>.zip`, `..._steam.zip`, and `..._mcp.zip` for every
   desktop platform (`shell::asset_name`; Steam + MCP is an error, the engine publishes no such
-  package). The pin is v0.9.0, the first CEF player release (older tags are Servo shells with
-  a different layout). That pinned tag is what a *real* Packmaster release always targets, for
-  reproducibility — but a *test* build (`PACKMASTER_TEST_BUILD=1`, this project's own
+  package). The pin is the patch range `v0.9.x` (older tags are Servo shells with a different
+  layout): `resolve_shell_version()` turns it into the newest published `v0.9.N` (GitHub
+  release list; offline it passes the range to the sidecar, which resolves it from its own
+  cache), so player patch releases need no Packmaster release. That is what a *real* Packmaster
+  release targets — but a *test* build (`PACKMASTER_TEST_BUILD=1`, this project's own
   `test.yml`) targets whichever tag GitHub currently reports as the engine repo's own latest
   release instead (`resolve_shell_version()`, a live lookup against
   `api.github.com/repos/DRincs-Productions/roves/releases/latest`, falling back to
@@ -142,7 +144,8 @@ without being able to try an option that can't work here.
 - **`roves_cli.rs`** runs the sidecar: `roves bundle --json --progress json --platform <p>
   --content-dir --name <package name> --out-dir <work>/out --shell-version <v> [--steam
   --steam-app-id <id>] [--enable-mcp] [--icon-png <Release info icon>] [--no-extract]
-  [--refresh]`, with no console window on Windows. Each `--progress json` stderr line becomes a
+  [--refresh] [--no-mods] [--dlc <path>]... [--project-dir <dir>]`, with no console window on
+  Windows (`settings.mods`: "Allow mods" off, the official DLC list, the game project folder). Each `--progress json` stderr line becomes a
   `bundle-progress` event (`downloading` with its fraction, `assembling` 0.4, `extracting` ->
   `zipping` 0.6); other stderr lines are logs, and `roves: error: ...` is the error shown to
   the user. The JSON result gives the zip, the extracted folder (only requested for installers)
@@ -155,6 +158,11 @@ without being able to try an option that can't work here.
   `cef_player.rs`/`icon.rs` (and their `image`/`icns`/`editpe`/`sha2`/`plist` crates).
   `real_sidecar` (ignored) is the end-to-end test of this path against a real sidecar and
   player zip.
+- **`mods.rs`** backs the "Mods & DLC" screen (`src/routes/mods.tsx`): `roves mod create ... -y`
+  (the created folder is the last stdout line), `mod check --json` (its JSON is printed also
+  when incompatible, exit code 1), `mod pack --json`, and `mod dev` spawned in the background
+  (one at a time; Stop, leaving the screen and quitting Packmaster kill its whole process tree,
+  game included; a `mod-dev-exit` event reports its end). It reuses `roves_cli::run_with`.
 - **`bundle.rs`** orchestrates per selected platform (and per format, for installers),
   emits `bundle-progress` events the frontend listens for, and moves the sidecar's zip to
   `release/<stem>_<platform>[_mcp].zip`: `<name>/...` on Windows/Linux, the renamed

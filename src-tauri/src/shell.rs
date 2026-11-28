@@ -46,6 +46,51 @@ fn pinned_shell_version() -> &'static str {
 
 const LATEST_RELEASE_API_URL: &str =
     "https://api.github.com/repos/DRincs-Productions/roves/releases/latest";
+const RELEASES_API_URL: &str = "https://api.github.com/repos/DRincs-Productions/roves/releases?per_page=100";
+
+/// `Some((major, minor))` for a patch range such as `v0.9.x` (the newest published `v0.9.N`).
+fn shell_range(version: &str) -> Option<(u64, u64)> {
+    let rest = version.strip_prefix('v')?.strip_suffix(".x")?;
+    let (major, minor) = rest.split_once('.')?;
+    Some((major.parse().ok()?, minor.parse().ok()?))
+}
+
+/// The newest `vMAJOR.MINOR.N` tag among `tags`.
+fn newest_patch<'a>(tags: impl IntoIterator<Item = &'a str>, major: u64, minor: u64) -> Option<String> {
+    tags.into_iter()
+        .filter_map(|tag| {
+            let mut parts = tag.strip_prefix('v')?.split('.');
+            let (a, b, c) = (parts.next()?.parse::<u64>().ok()?, parts.next()?.parse::<u64>().ok()?, parts.next()?);
+            (parts.next().is_none() && a == major && b == minor).then_some(())?;
+            Some((c.parse::<u64>().ok()?, tag))
+        })
+        .max_by_key(|(patch, _)| *patch)
+        .map(|(_, tag)| tag.to_string())
+}
+
+/// A patch range resolved to the newest published, non-prerelease release; `None` when GitHub
+/// cannot be reached (the sidecar then resolves the range itself, with its own cache).
+async fn resolve_range(major: u64, minor: u64) -> Option<String> {
+    let text = reqwest::Client::new()
+        .get(RELEASES_API_URL)
+        .header("User-Agent", "roves-packmaster")
+        .send()
+        .await
+        .ok()?
+        .error_for_status()
+        .ok()?
+        .text()
+        .await
+        .ok()?;
+    let json: serde_json::Value = serde_json::from_str(&text).ok()?;
+    let tags: Vec<&str> = json
+        .as_array()?
+        .iter()
+        .filter(|r| !r["draft"].as_bool().unwrap_or(false) && !r["prerelease"].as_bool().unwrap_or(false))
+        .filter_map(|r| r["tag_name"].as_str())
+        .collect();
+    newest_patch(tags, major, minor)
+}
 
 /// True only when *this exact build of Packmaster* was itself produced by `roves-packmaster`'s own
 /// `test.yml` (which sets `PACKMASTER_TEST_BUILD=1` before `npm run tauri build` — see that
@@ -64,11 +109,21 @@ pub fn is_test_build() -> bool {
 /// notice it. Falls back to the pinned version if the lookup itself fails (offline,
 /// GitHub API rate-limited, etc.) — same "best-effort, never block on this" reasoning as the
 /// frontend's own `shell-version.ts`, `checkForNewShellVersion`.
+///
+/// The pin is a patch range (`v0.9.x`): it resolves to the newest published `v0.9.N`, so player
+/// fixes arrive without a new Packmaster release; offline it stays the range, which the sidecar
+/// resolves itself.
 pub async fn resolve_shell_version() -> String {
-    if !is_test_build() {
-        return pinned_shell_version().to_string();
+    let pinned = pinned_shell_version();
+    if is_test_build() {
+        if let Some(latest) = fetch_latest_release_tag().await {
+            return latest;
+        }
     }
-    fetch_latest_release_tag().await.unwrap_or_else(|| pinned_shell_version().to_string())
+    match shell_range(pinned) {
+        Some((major, minor)) => resolve_range(major, minor).await.unwrap_or_else(|| pinned.to_string()),
+        None => pinned.to_string(),
+    }
 }
 
 async fn fetch_latest_release_tag() -> Option<String> {
@@ -117,6 +172,10 @@ pub fn asset_url(asset: &str, version: &str) -> String {
 /// of a confusing failure partway through generation.
 pub async fn is_asset_available(asset: &str) -> bool {
     let version = resolve_shell_version().await;
+    if shell_range(&version).is_some() {
+        // GitHub unreachable: no release to check; the sidecar reports a real failure.
+        return true;
+    }
     reqwest::Client::new()
         .head(asset_url(asset, &version))
         .send()
@@ -190,6 +249,17 @@ mod tests {
             asset_url("roves_shell_linux_steam.zip", "v0.9.0"),
             "https://github.com/DRincs-Productions/roves/releases/download/v0.9.0/roves_shell_linux_steam.zip"
         );
+    }
+
+    #[test]
+    fn patch_ranges_resolve_to_the_newest_patch() {
+        assert_eq!(shell_range("v0.9.x"), Some((0, 9)));
+        assert_eq!(shell_range("v0.9.1"), None);
+        assert_eq!(shell_range("0.9.x"), None);
+        let tags = ["v0.9.0", "v0.9.2", "v0.10.0", "v0.9.1", "v0.9.3-rc.1"];
+        assert_eq!(newest_patch(tags, 0, 9).as_deref(), Some("v0.9.2"));
+        assert_eq!(newest_patch(tags, 0, 8), None);
+        assert!(shell_range(pinned_shell_version()).is_some() || pinned_shell_version().starts_with('v'));
     }
 
     #[test]

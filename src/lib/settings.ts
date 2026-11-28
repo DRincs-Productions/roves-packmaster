@@ -52,6 +52,20 @@ export interface ContentSettings {
   maxArchiveSizeMb: number;
 }
 
+/** Mods and official DLC of the desktop packages (`roves bundle --no-mods`, `--dlc`,
+ * `--project-dir`; see the wiki page "Mods and DLC"). */
+export interface ModsSettings {
+  /** Off passes `--no-mods`: no third-party mods (official DLC still load). On leaves the
+   * decision to the game's package.json (`roves.mods`, allowed when missing). */
+  allowMods: boolean;
+  /** Official DLC shipped in `dlc/` next to the game: DLC project folders (packed and
+   * recorded by roves-cli) or recorded `.rovesmod` files. One `--dlc` each. */
+  dlc: string[];
+  /** The game's project folder with its package.json; `null` lets roves-cli use the nearest
+   * package.json above the build folder. */
+  projectDir: string | null;
+}
+
 export interface PluginSettings {
   steam: SteamSettings;
   mcp: McpSettings;
@@ -142,6 +156,7 @@ export interface PackmasterSettings {
   plugins: PluginSettings;
   icon: IconSettings;
   content: ContentSettings;
+  mods: ModsSettings;
 }
 
 // Defaults: every portable desktop player, nothing else (no installer, no mobile, no Steam,
@@ -178,6 +193,11 @@ export const defaultSettings: PackmasterSettings = {
     layout: "archive",
     compressionLevel: 0,
     maxArchiveSizeMb: 300,
+  },
+  mods: {
+    allowMods: true,
+    dlc: [],
+    projectDir: null,
   },
 };
 
@@ -235,6 +255,7 @@ export async function loadSettings(): Promise<PackmasterSettings> {
     },
     icon: { ...defaultSettings.icon, ...stored.icon },
     content: { ...defaultSettings.content, ...stored.content },
+    mods: { ...defaultSettings.mods, ...stored.mods },
   };
 }
 

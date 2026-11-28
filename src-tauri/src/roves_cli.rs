@@ -42,6 +42,14 @@ pub struct BundleRequest<'a> {
     pub content_layout: &'a str,
     pub compression_level: u8,
     pub max_archive_size_mb: u32,
+    /// `--no-mods`: no third-party mods (official DLC still load). `false` leaves the decision
+    /// to the game's `package.json` (`roves.mods`).
+    pub no_mods: bool,
+    /// One `--dlc` per official DLC: a DLC project folder or a registered `.rovesmod`.
+    pub dlc: &'a [String],
+    /// `--project-dir`: the game's project folder (default: the nearest `package.json` above
+    /// the content dir).
+    pub project_dir: Option<&'a Path>,
 }
 
 /// The fields of roves-cli's `--json` result that Packmaster uses.
@@ -117,6 +125,17 @@ pub fn bundle_args(request: &BundleRequest) -> Vec<OsString> {
     args.push(request.compression_level.to_string().into());
     args.push("--max-archive-size".into());
     args.push(format!("{}MB", request.max_archive_size_mb).into());
+    if request.no_mods {
+        args.push("--no-mods".into());
+    }
+    for dlc in request.dlc {
+        args.push("--dlc".into());
+        args.push(dlc.into());
+    }
+    if let Some(project_dir) = request.project_dir {
+        args.push("--project-dir".into());
+        args.push(project_dir.into());
+    }
     args
 }
 
@@ -154,24 +173,50 @@ pub fn failure_message(log: &[String], status: &str) -> String {
     format!("roves-cli failed ({status}){}{}", if tail.is_empty() { "" } else { ":\n" }, tail.join("\n"))
 }
 
-/// Runs `roves bundle` with `sidecar`, reporting each progress event to `on_progress(stage,
-/// fraction)`.
-pub async fn bundle_with(
-    sidecar: &Path,
-    request: &BundleRequest<'_>,
-    mut on_progress: impl FnMut(&str, f64) + Send,
-) -> Result<BundleResult, String> {
+/// A sidecar command with no console window flashing up behind Packmaster's own window.
+pub fn command(sidecar: &Path) -> tokio::process::Command {
+    #[allow(unused_mut)]
     let mut command = tokio::process::Command::new(sidecar);
+    #[cfg(windows)]
+    command.creation_flags(0x0800_0000);
     command
-        .args(bundle_args(request))
-        .env("ROVES_CACHE_DIR", request.cache_dir)
+}
+
+/// What a finished sidecar run printed.
+pub struct Output {
+    pub success: bool,
+    /// The exit status, for the failure message.
+    pub status: String,
+    pub stdout: String,
+    /// The stderr lines that were not progress events.
+    pub log: Vec<String>,
+}
+
+impl Output {
+    /// The user-facing failure of an unsuccessful run (`failure_message`).
+    pub fn failure(&self) -> String {
+        failure_message(&self.log, &self.status)
+    }
+}
+
+/// Runs the sidecar with `args` to completion, reporting each `--progress json` event to
+/// `on_progress(stage, fraction)`. `cache_dir` becomes its `ROVES_CACHE_DIR`.
+pub async fn run_with(
+    sidecar: &Path,
+    args: Vec<OsString>,
+    cache_dir: Option<&Path>,
+    mut on_progress: impl FnMut(&str, f64) + Send,
+) -> Result<Output, String> {
+    let mut command = command(sidecar);
+    command
+        .args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
-    // No console window flashing up behind Packmaster's own window.
-    #[cfg(windows)]
-    command.creation_flags(0x0800_0000);
+    if let Some(cache_dir) = cache_dir {
+        command.env("ROVES_CACHE_DIR", cache_dir);
+    }
     let mut child = command.spawn().map_err(|e| format!("running {}: {e}", sidecar.display()))?;
     let mut stdout = child.stdout.take().ok_or("no stdout")?;
     let stderr = child.stderr.take().ok_or("no stderr")?;
@@ -196,10 +241,26 @@ pub async fn bundle_with(
     };
     let (stdout, log) = futures_util::future::join(read_stdout, read_stderr).await;
     let status = child.wait().await.map_err(|e| e.to_string())?;
-    if !status.success() {
-        return Err(failure_message(&log, &status.to_string()));
+    Ok(Output {
+        success: status.success(),
+        status: status.to_string(),
+        stdout: stdout.map_err(|e| e.to_string())?,
+        log,
+    })
+}
+
+/// Runs `roves bundle` with `sidecar`, reporting each progress event to `on_progress(stage,
+/// fraction)`.
+pub async fn bundle_with(
+    sidecar: &Path,
+    request: &BundleRequest<'_>,
+    on_progress: impl FnMut(&str, f64) + Send,
+) -> Result<BundleResult, String> {
+    let output = run_with(sidecar, bundle_args(request), Some(request.cache_dir), on_progress).await?;
+    if !output.success {
+        return Err(output.failure());
     }
-    parse_result(&stdout.map_err(|e| e.to_string())?)
+    parse_result(&output.stdout)
 }
 
 /// `bundle_with` the bundled sidecar.
@@ -230,6 +291,9 @@ mod tests {
             content_layout: "archive",
             compression_level: 0,
             max_archive_size_mb: 300,
+            no_mods: false,
+            dlc: &[],
+            project_dir: None,
         }
     }
 
@@ -285,6 +349,33 @@ mod tests {
         ]));
         let mcp = BundleRequest { mcp: true, ..request(content, out, cache) };
         assert!(strings(bundle_args(&mcp)).contains(&"--enable-mcp".to_string()));
+    }
+
+    #[test]
+    fn mods_and_dlc_arguments() {
+        let (content, out, cache) = (Path::new("dist"), Path::new("out"), Path::new("cache"));
+        // Mods allowed, no DLC, no project folder: none of the three options.
+        let args = strings(bundle_args(&request(content, out, cache)));
+        assert!(!args.iter().any(|a| a == "--no-mods" || a == "--dlc" || a == "--project-dir"));
+        let dlc = vec!["dlc-src/new-ending".to_string(), "extra.rovesmod".to_string()];
+        let project = Path::new("my-game");
+        let full = BundleRequest {
+            no_mods: true,
+            dlc: &dlc,
+            project_dir: Some(project),
+            ..request(content, out, cache)
+        };
+        assert!(strings(bundle_args(&full)).ends_with(&[
+            "--max-archive-size".to_string(),
+            "300MB".into(),
+            "--no-mods".into(),
+            "--dlc".into(),
+            "dlc-src/new-ending".into(),
+            "--dlc".into(),
+            "extra.rovesmod".into(),
+            "--project-dir".into(),
+            "my-game".into()
+        ]));
     }
 
     #[test]

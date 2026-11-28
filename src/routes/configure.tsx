@@ -1,4 +1,4 @@
-import { Image, WarningCircle } from "@phosphor-icons/react";
+import { File, FolderOpen, Image, WarningCircle, X } from "@phosphor-icons/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { open } from "@tauri-apps/plugin-dialog";
 import { exists } from "@tauri-apps/plugin-fs";
@@ -433,6 +433,33 @@ function ConfigureView() {
       ? t("configure.mcp.desktopOnly")
       : null;
   const mcpChecked = settings.plugins.mcp.enabled && !steamEnabled;
+
+  const updateMods = (patch: Partial<typeof settings.mods>) =>
+    updateSettings({ mods: { ...settings.mods, ...patch } });
+
+  // A DLC is a project folder or a recorded .rovesmod file: two pickers, one list.
+  const handleAddDlc = async (directory: boolean) => {
+    const path = await open({
+      directory,
+      multiple: false,
+      title: t("configure.mods.addDlcTitle"),
+      filters: directory ? undefined : [{ name: ".rovesmod", extensions: ["rovesmod"] }],
+    });
+    if (typeof path === "string" && !settings.mods.dlc.includes(path)) {
+      updateMods({ dlc: [...settings.mods.dlc, path] });
+    }
+  };
+
+  const handleBrowseProjectDir = async () => {
+    const path = await open({
+      directory: true,
+      multiple: false,
+      title: t("configure.mods.projectDirTitle"),
+    });
+    if (typeof path === "string") {
+      updateMods({ projectDir: path });
+    }
+  };
 
   const handleGenerateClick = () => {
     if (steamAppIdInvalid) {
@@ -1261,6 +1288,83 @@ function ConfigureView() {
                 />
               </div>
               <p className="text-muted-foreground text-xs">{t("configure.content.maxSizeHint")}</p>
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem
+            value="mods"
+            className="rounded-xl border bg-card px-4 shadow-xs ring-1 ring-foreground/10"
+          >
+            <AccordionTrigger>{t("configure.mods.title")}</AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-3">
+              <p className="text-muted-foreground text-sm">{t("configure.mods.description")}</p>
+              <div className="flex items-center justify-between gap-4">
+                <Label htmlFor="mods-allowed">{t("configure.mods.allowLabel")}</Label>
+                <Switch
+                  id="mods-allowed"
+                  checked={settings.mods.allowMods}
+                  onCheckedChange={(checked) => updateMods({ allowMods: checked })}
+                />
+              </div>
+              <p className="text-muted-foreground text-xs">{t("configure.mods.allowHint")}</p>
+              <div className="flex flex-col gap-1.5">
+                <Label>{t("configure.mods.dlcLabel")}</Label>
+                <p className="text-muted-foreground text-xs">{t("configure.mods.dlcHint")}</p>
+                {settings.mods.dlc.length > 0 && (
+                  <ul className="flex flex-col gap-1">
+                    {settings.mods.dlc.map((path) => (
+                      <li key={path} className="flex items-center gap-2">
+                        <span className="flex-1 truncate font-mono text-xs">{path}</span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={t("configure.mods.removeDlc")}
+                          onClick={() =>
+                            updateMods({ dlc: settings.mods.dlc.filter((dlc) => dlc !== path) })
+                          }
+                        >
+                          <X />
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" variant="outline" onClick={() => handleAddDlc(true)}>
+                    <FolderOpen />
+                    {t("configure.mods.addDlcFolder")}
+                  </Button>
+                  <Button type="button" variant="outline" onClick={() => handleAddDlc(false)}>
+                    <File />
+                    {t("configure.mods.addDlcFile")}
+                  </Button>
+                </div>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label>{t("configure.mods.projectDirLabel")}</Label>
+                <p className="text-muted-foreground text-xs">
+                  {t("configure.mods.projectDirHint")}
+                </p>
+                <div className="flex items-center gap-2">
+                  <Button type="button" variant="outline" onClick={handleBrowseProjectDir}>
+                    <FolderOpen />
+                    {t("common.browse")}
+                  </Button>
+                  <span className="truncate text-muted-foreground text-xs">
+                    {settings.mods.projectDir ?? t("configure.mods.projectDirAuto")}
+                  </span>
+                  {settings.mods.projectDir && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => updateMods({ projectDir: null })}
+                    >
+                      {t("configure.icon.clear")}
+                    </Button>
+                  )}
+                </div>
+              </div>
             </AccordionContent>
           </AccordionItem>
         </Accordion>

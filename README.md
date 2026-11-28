@@ -3,8 +3,10 @@
 The desktop outputs are built from the engine's **CEF players** (engine v0.9.0 and later).
 The frontend and Rust packager read the same `src/lib/shell-version.txt` pin; the displayed
 version and downloaded release cannot drift through separate version constants. The pin is
-v0.9.1 (v0.9.0 was the first CEF player release; v0.7.15 and older are Servo shells with a
-different layout).
+the patch range v0.9.x: Packmaster uses the newest published v0.9.N player, so player fixes
+arrive without a new Packmaster release (v0.9.0 was the first CEF player release; v0.7.15 and
+older are Servo shells with a different layout). The roves-cli sidecar is pinned to 0.6.0
+(`src/lib/roves-cli-version.txt`).
 
 A desktop GUI for packaging a web-built game into [Roves](https://github.com/DRincs-Productions/roves)
 distributions — portable binaries for Windows, macOS, and Linux — without needing Rust or
@@ -98,7 +100,8 @@ same as the portable/installable paths above.
    - **Advanced** — Steam (a toggle plus your Steam App ID — downloads the Steam player
      package and writes a `steam_appid.txt` next to the packaged executable; see "Status"
      above), AI interaction (the players' local MCP bridge, see "Desktop
-     packages") and Game content (archives or loose files, compression, archive size).
+     packages"), Game content (archives or loose files, compression, archive size) and Mods
+     and DLC (see below).
    - **Mobile (Android, experimental)** — builds a real, installable `.apk` alongside your
      desktop release, downloading a JRE and the Android SDK on first use (no NDK needed, no
      native/Rust compilation involved — the game runs on the system's own Android WebView) —
@@ -120,6 +123,26 @@ same as the portable/installable paths above.
    the folder the release was written to when done — a `release/` folder next to wherever
    Packmaster itself is running from, containing one `<your-game-name>_<platform>.zip` per
    platform (`<name>/` inside on Windows/Linux, the `<name>.app` itself on macOS).
+
+## Mods and DLC
+
+Needs roves-cli 0.6 or later as the bundled sidecar and a player with mod support; see the
+[wiki page "Mods and DLC"](https://github.com/DRincs-Productions/roves-wiki/blob/main/content/docs/integrations/mods-dlc.mdx)
+for the concepts.
+
+- **Game settings** (Configure, Advanced, "Mods and DLC"): *Allow mods* (on by default: the
+  game's `package.json` `roves.mods` decides; off passes `roves bundle --no-mods`, official DLC
+  still load), a list of **official DLC** shipped in `dlc/` next to the game (DLC project
+  folders, packed and recorded first, or recorded `.rovesmod` files; one `--dlc` each), and an
+  optional **game project folder** (`--project-dir`, the folder with the game's `package.json`;
+  by default the nearest one above the build folder).
+- **"Mods & DLC" screen** (the switch in the header, next to "Game"): **create** a TypeScript
+  mod or DLC project (`roves mod create`; a mod needs the unzipped package of the game, a DLC
+  the game's source project), then **open** an add-on folder to see its name, id, version,
+  kind, game and cover, **check** it against a packaged game (`roves mod check`), **pack** it
+  into a `.rovesmod` (`roves mod pack`; a DLC is also recorded in the game project's
+  `roves-dlc.json`) and **try it in the game** (`roves mod dev`, stopped with Stop, when you
+  leave the screen or when Packmaster closes).
 
 Every screen shows the Roves icon and wordmark, and is available in nine languages
 (English, Italian, Chinese, Japanese, Korean, Spanish, French, Russian, German) — see

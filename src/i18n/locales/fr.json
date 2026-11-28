@@ -160,6 +160,22 @@
 			"compressionHint": "La compression réduit le téléchargement mais coûte du temps la première fois que chaque fichier est lu en jeu. Les images, l'audio, la vidéo et les polices ne sont jamais recompressés.",
 			"maxSizeLabel": "Plus grande archive (Mo)",
 			"maxSizeHint": "Les dossiers plus grands sont répartis sur plusieurs archives. Par défaut 300 Mo."
+		},
+		"mods": {
+			"title": "Mods et DLC",
+			"description": "Si les joueurs peuvent ajouter des mods à ce jeu, et les DLC officiels livrés avec lui. Les deux nécessitent le package.json du jeu, qui donne son nom et sa version.",
+			"allowLabel": "Autoriser les mods",
+			"allowHint": "Désactivé : les mods des joueurs ne sont jamais chargés, vos DLC officiels le sont toujours. Activé : le package.json du jeu décide (roves.mods), et les mods sont autorisés s'il ne dit rien.",
+			"dlcLabel": "DLC officiels",
+			"dlcHint": "Livrés dans un dossier dlc à côté du jeu. Ajoutez le dossier d'un projet DLC (il est d'abord empaqueté et enregistré dans le projet du jeu) ou un fichier .rovesmod enregistré.",
+			"addDlcFolder": "Ajouter un dossier DLC",
+			"addDlcFile": "Ajouter un fichier .rovesmod",
+			"addDlcTitle": "Choisir un DLC",
+			"removeDlc": "Retirer ce DLC",
+			"projectDirLabel": "Dossier du projet du jeu",
+			"projectDirHint": "Le dossier contenant le package.json du jeu, qui donne son nom et sa version et enregistre ses DLC.",
+			"projectDirAuto": "Trouvé automatiquement au-dessus du dossier de build",
+			"projectDirTitle": "Choisir le dossier du projet du jeu"
 		}
 	},
 	"generating": {
@@ -205,5 +221,73 @@
 		"downloadLatest": "Télécharger la dernière version",
 		"cacheSize": "Lecteurs téléchargés",
 		"clearCache": "Vider le cache"
+	},
+	"screens": {
+		"game": "Jeu",
+		"mods": "Mods et DLC"
+	},
+	"mods": {
+		"title": "Mods et DLC",
+		"description": "Créez un projet de mod ou de DLC pour un jeu, vérifiez-le avec un jeu empaqueté, empaquetez-le dans un fichier .rovesmod et essayez-le dans le jeu.",
+		"errorTitle": "Un problème est survenu",
+		"noFolder": "Aucun dossier choisi",
+		"kind": {
+			"mod": "Mod",
+			"dlc": "DLC"
+		},
+		"create": {
+			"title": "Créer une extension",
+			"description": "Un nouveau projet TypeScript pour un jeu, prêt à compiler.",
+			"kindLabel": "Type",
+			"gamePackageLabel": "Jeu empaqueté",
+			"gamePackageHint": "Le paquet Roves du jeu, décompressé (le dossier avec son exécutable), créé avec la prise en charge des mods.",
+			"gameProjectLabel": "Projet source du jeu",
+			"gameProjectHint": "Le dossier du projet du jeu, avec son package.json.",
+			"nameLabel": "Nom",
+			"namePlaceholder": "Nouvelle fin",
+			"idLabel": "Id",
+			"idHint": "Un nom de paquet npm, unique et stable, par exemple @me/nouvelle-fin. Rempli à partir du nom tant que vous ne le modifiez pas.",
+			"descriptionLabel": "Description",
+			"authorLabel": "Auteur",
+			"locationLabel": "Créer dans",
+			"locationHintMod": "Le projet est créé dans un nouveau dossier portant le nom de l'id.",
+			"locationHintDlc": "Le projet est créé dans un nouveau dossier portant le nom de l'id. Laissez vide pour le créer dans le dossier dlc-src du projet du jeu.",
+			"locationDefaultDlc": "Le dossier dlc-src du projet du jeu",
+			"targetPreview": "Nouveau dossier :",
+			"gitLabel": "Initialiser un dépôt git",
+			"installLabel": "Installer les paquets npm (nécessite npm)",
+			"createButton": "Créer",
+			"creating": "Création…",
+			"created": "Projet créé",
+			"openCreated": "L'ouvrir"
+		},
+		"open": {
+			"title": "Ouvrir une extension",
+			"description": "Le dossier d'un projet de mod ou de DLC, avec son package.json.",
+			"browse": "Ouvrir le dossier de l'extension…",
+			"browseTitle": "Choisir le dossier d'une extension",
+			"noPackageJson": "{{dir}} ne contient pas de package.json.",
+			"coverAlt": "Image de couverture",
+			"gameLine": "Pour {{name}} {{version}}",
+			"noGame": "Aucun jeu indiqué dans package.json (roves.game).",
+			"packagedGameLabel": "Jeu empaqueté",
+			"packagedGameHint": "Un paquet Roves du jeu, décompressé, pour vérifier l'extension et l'essayer.",
+			"check": "Vérifier",
+			"checking": "Vérification…",
+			"compatible": "Compatible",
+			"incompatible": "Non compatible",
+			"notChecked": "Vérifié uniquement par le lecteur : {{items}}",
+			"tryInGame": "Essayer dans le jeu",
+			"stop": "Arrêter",
+			"devRunning": "Le jeu tourne avec ce dossier chargé. Les modifications dans overrides/ apparaissent tout de suite ; les autres redémarrent le jeu.",
+			"outDirLabel": "Dossier de sortie",
+			"projectDirLabel": "Dossier du projet du jeu",
+			"projectDirHint": "Là où le DLC est enregistré (roves-dlc.json).",
+			"projectDirAuto": "Trouvé automatiquement au-dessus du dossier du DLC",
+			"pack": "Empaqueter",
+			"packing": "Empaquetage…",
+			"packed": "Empaqueté",
+			"registered": " Enregistré dans {{file}}."
+		}
 	}
 }

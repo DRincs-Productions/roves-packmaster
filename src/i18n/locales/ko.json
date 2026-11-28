@@ -160,6 +160,22 @@
 			"compressionHint": "압축하면 다운로드는 작아지지만 게임에서 각 파일을 처음 읽을 때 시간이 걸립니다. 이미지, 오디오, 비디오, 글꼴은 다시 압축하지 않습니다.",
 			"maxSizeLabel": "최대 아카이브 크기(MB)",
 			"maxSizeHint": "이보다 큰 폴더는 여러 아카이브로 나뉩니다. 기본값 300 MB."
+		},
+		"mods": {
+			"title": "모드 및 DLC",
+			"description": "플레이어가 이 게임에 모드를 추가할 수 있는지 여부와 게임과 함께 배포되는 공식 DLC입니다. 둘 다 게임의 이름과 버전을 알려 주는 package.json이 필요합니다.",
+			"allowLabel": "모드 허용",
+			"allowHint": "끔: 플레이어의 모드는 로드되지 않지만 공식 DLC는 계속 로드됩니다. 켬: 게임의 package.json(roves.mods)이 결정하며, 지정이 없으면 모드가 허용됩니다.",
+			"dlcLabel": "공식 DLC",
+			"dlcHint": "게임 옆의 dlc 폴더에 함께 배포됩니다. DLC 프로젝트 폴더(먼저 패킹되어 게임 프로젝트에 등록됨) 또는 등록된 .rovesmod 파일을 추가하세요.",
+			"addDlcFolder": "DLC 폴더 추가",
+			"addDlcFile": ".rovesmod 파일 추가",
+			"addDlcTitle": "DLC 선택",
+			"removeDlc": "이 DLC 제거",
+			"projectDirLabel": "게임 프로젝트 폴더",
+			"projectDirHint": "게임의 package.json이 있는 폴더로, 게임의 이름과 버전을 알려 주고 DLC를 등록합니다.",
+			"projectDirAuto": "빌드 폴더의 상위에서 자동으로 찾음",
+			"projectDirTitle": "게임 프로젝트 폴더 선택"
 		}
 	},
 	"generating": {
@@ -205,5 +221,73 @@
 		"downloadLatest": "최신 버전 다운로드",
 		"cacheSize": "다운로드한 플레이어",
 		"clearCache": "캐시 지우기"
+	},
+	"screens": {
+		"game": "게임",
+		"mods": "모드 및 DLC"
+	},
+	"mods": {
+		"title": "모드 및 DLC",
+		"description": "게임용 모드 또는 DLC 프로젝트를 만들고, 패키징된 게임으로 검사하고, .rovesmod 파일로 패킹한 뒤 게임에서 사용해 보세요.",
+		"errorTitle": "문제가 발생했습니다",
+		"noFolder": "선택한 폴더 없음",
+		"kind": {
+			"mod": "모드",
+			"dlc": "DLC"
+		},
+		"create": {
+			"title": "애드온 만들기",
+			"description": "한 게임을 위한 새 TypeScript 프로젝트로, 바로 빌드할 수 있습니다.",
+			"kindLabel": "종류",
+			"gamePackageLabel": "패키징된 게임",
+			"gamePackageHint": "압축을 푼 게임의 Roves 패키지(실행 파일이 있는 폴더)로, 모드 지원과 함께 만들어져야 합니다.",
+			"gameProjectLabel": "게임 소스 프로젝트",
+			"gameProjectHint": "package.json이 있는 게임의 프로젝트 폴더입니다.",
+			"nameLabel": "이름",
+			"namePlaceholder": "새로운 엔딩",
+			"idLabel": "ID",
+			"idHint": "고유하고 변하지 않는 npm 패키지 이름(예: @me/new-ending). 변경하기 전까지 이름에서 자동으로 채워집니다.",
+			"descriptionLabel": "설명",
+			"authorLabel": "작성자",
+			"locationLabel": "만들 위치",
+			"locationHintMod": "프로젝트는 ID 이름의 새 폴더에 만들어집니다.",
+			"locationHintDlc": "프로젝트는 ID 이름의 새 폴더에 만들어집니다. 비워 두면 게임 프로젝트의 dlc-src 폴더에 만들어집니다.",
+			"locationDefaultDlc": "게임 프로젝트의 dlc-src 폴더",
+			"targetPreview": "새 폴더:",
+			"gitLabel": "git 저장소 초기화",
+			"installLabel": "npm 패키지 설치(npm 필요)",
+			"createButton": "만들기",
+			"creating": "만드는 중…",
+			"created": "프로젝트를 만들었습니다",
+			"openCreated": "열기"
+		},
+		"open": {
+			"title": "애드온 열기",
+			"description": "package.json이 있는 모드 또는 DLC 프로젝트 폴더입니다.",
+			"browse": "애드온 폴더 열기…",
+			"browseTitle": "애드온 폴더 선택",
+			"noPackageJson": "{{dir}}에 package.json이 없습니다.",
+			"coverAlt": "커버 이미지",
+			"gameLine": "대상: {{name}} {{version}}",
+			"noGame": "package.json에 게임이 지정되지 않았습니다(roves.game).",
+			"packagedGameLabel": "패키징된 게임",
+			"packagedGameHint": "애드온을 검사하고 사용해 볼, 압축을 푼 게임의 Roves 패키지입니다.",
+			"check": "검사",
+			"checking": "검사 중…",
+			"compatible": "호환됨",
+			"incompatible": "호환되지 않음",
+			"notChecked": "플레이어에서만 검사: {{items}}",
+			"tryInGame": "게임에서 사용해 보기",
+			"stop": "중지",
+			"devRunning": "이 폴더를 로드한 상태로 게임이 실행 중입니다. overrides/의 변경 사항은 바로 반영되고, 그 밖의 변경은 게임을 다시 시작합니다.",
+			"outDirLabel": "출력 폴더",
+			"projectDirLabel": "게임 프로젝트 폴더",
+			"projectDirHint": "DLC가 등록되는 위치(roves-dlc.json)입니다.",
+			"projectDirAuto": "DLC 폴더의 상위에서 자동으로 찾음",
+			"pack": "패킹",
+			"packing": "패킹 중…",
+			"packed": "패킹 완료",
+			"registered": " {{file}}에 등록되었습니다."
+		}
 	}
 }

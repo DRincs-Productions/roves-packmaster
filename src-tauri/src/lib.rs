@@ -3,6 +3,7 @@ mod bundle;
 mod installer;
 mod ios;
 mod ios_signing;
+mod mods;
 mod roves_cli;
 mod settings;
 mod shell;
@@ -98,6 +99,7 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_store::Builder::new().build())
+        .manage(mods::DevState::default())
         .invoke_handler(tauri::generate_handler![
             bundle::generate_release,
             bundle::check_shell_availability,
@@ -112,8 +114,19 @@ pub fn run() {
             import_ios_signing,
             clear_ios_signing,
             shell_cache_size,
-            clear_shell_cache
+            clear_shell_cache,
+            mods::mod_create,
+            mods::mod_check,
+            mods::mod_pack,
+            mods::mod_dev_start,
+            mods::mod_dev_stop
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app, event| {
+            // A game started by "Try in game" does not outlive Packmaster.
+            if let tauri::RunEvent::Exit = event {
+                mods::stop_dev(app);
+            }
+        });
 }

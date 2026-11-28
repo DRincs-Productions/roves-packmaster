@@ -160,6 +160,22 @@
 			"compressionHint": "压缩会减小下载体积，但游戏中首次读取每个文件时会花费时间。图片、音频、视频和字体不会被再次压缩。",
 			"maxSizeLabel": "最大归档（MB）",
 			"maxSizeHint": "超过此大小的文件夹会拆分为多个归档。默认 300 MB。"
+		},
+		"mods": {
+			"title": "模组和 DLC",
+			"description": "玩家能否为此游戏添加模组，以及随游戏发布的官方 DLC。两者都需要游戏的 package.json，其中提供游戏的名称和版本。",
+			"allowLabel": "允许模组",
+			"allowHint": "关闭：玩家的模组永远不会加载，但你的官方 DLC 仍会加载。开启：由游戏的 package.json 决定（roves.mods），未设置时允许模组。",
+			"dlcLabel": "官方 DLC",
+			"dlcHint": "放在游戏旁的 dlc 文件夹中发布。添加 DLC 项目文件夹（会先打包并登记到游戏项目中）或已登记的 .rovesmod 文件。",
+			"addDlcFolder": "添加 DLC 文件夹",
+			"addDlcFile": "添加 .rovesmod 文件",
+			"addDlcTitle": "选择 DLC",
+			"removeDlc": "移除此 DLC",
+			"projectDirLabel": "游戏项目文件夹",
+			"projectDirHint": "包含游戏 package.json 的文件夹，其中提供游戏的名称和版本并登记其 DLC。",
+			"projectDirAuto": "在构建文件夹的上级自动查找",
+			"projectDirTitle": "选择游戏项目文件夹"
 		}
 	},
 	"generating": {
@@ -205,5 +221,73 @@
 		"downloadLatest": "下载最新版本",
 		"cacheSize": "已下载的播放器",
 		"clearCache": "清除缓存"
+	},
+	"screens": {
+		"game": "游戏",
+		"mods": "模组和 DLC"
+	},
+	"mods": {
+		"title": "模组和 DLC",
+		"description": "为游戏创建模组或 DLC 项目，用打包好的游戏检查它，将它打包为 .rovesmod 文件，并在游戏中试用。",
+		"errorTitle": "出现问题",
+		"noFolder": "未选择文件夹",
+		"kind": {
+			"mod": "模组",
+			"dlc": "DLC"
+		},
+		"create": {
+			"title": "创建扩展",
+			"description": "为一款游戏创建的新 TypeScript 项目，可直接构建。",
+			"kindLabel": "类型",
+			"gamePackageLabel": "打包好的游戏",
+			"gamePackageHint": "解压后的游戏 Roves 包（包含其可执行文件的文件夹），需在支持模组的情况下打包。",
+			"gameProjectLabel": "游戏源项目",
+			"gameProjectHint": "游戏的项目文件夹，包含其 package.json。",
+			"nameLabel": "名称",
+			"namePlaceholder": "新结局",
+			"idLabel": "ID",
+			"idHint": "一个唯一且稳定的 npm 包名，例如 @me/new-ending。在你修改之前会根据名称自动填写。",
+			"descriptionLabel": "描述",
+			"authorLabel": "作者",
+			"locationLabel": "创建位置",
+			"locationHintMod": "项目会放在以 ID 命名的新文件夹中。",
+			"locationHintDlc": "项目会放在以 ID 命名的新文件夹中。留空则创建在游戏项目的 dlc-src 文件夹中。",
+			"locationDefaultDlc": "游戏项目的 dlc-src 文件夹",
+			"targetPreview": "新文件夹：",
+			"gitLabel": "初始化 git 仓库",
+			"installLabel": "安装 npm 包（需要 npm）",
+			"createButton": "创建",
+			"creating": "正在创建…",
+			"created": "项目已创建",
+			"openCreated": "打开"
+		},
+		"open": {
+			"title": "打开扩展",
+			"description": "模组或 DLC 的项目文件夹，包含其 package.json。",
+			"browse": "打开扩展文件夹…",
+			"browseTitle": "选择扩展文件夹",
+			"noPackageJson": "{{dir}} 中没有 package.json。",
+			"coverAlt": "封面图片",
+			"gameLine": "适用于 {{name}} {{version}}",
+			"noGame": "package.json 中未设置游戏（roves.game）。",
+			"packagedGameLabel": "打包好的游戏",
+			"packagedGameHint": "解压后的游戏 Roves 包，用于检查扩展并在其中试用。",
+			"check": "检查",
+			"checking": "正在检查…",
+			"compatible": "兼容",
+			"incompatible": "不兼容",
+			"notChecked": "仅由播放器检查：{{items}}",
+			"tryInGame": "在游戏中试用",
+			"stop": "停止",
+			"devRunning": "游戏正在运行并加载了此文件夹。overrides/ 中的更改会立即生效；其他更改会重启游戏。",
+			"outDirLabel": "输出文件夹",
+			"projectDirLabel": "游戏项目文件夹",
+			"projectDirHint": "登记 DLC 的位置（roves-dlc.json）。",
+			"projectDirAuto": "在 DLC 文件夹的上级自动查找",
+			"pack": "打包",
+			"packing": "正在打包…",
+			"packed": "已打包",
+			"registered": " 已登记到 {{file}}。"
+		}
 	}
 }

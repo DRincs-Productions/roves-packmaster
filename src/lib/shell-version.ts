@@ -17,10 +17,12 @@ export interface ShellVersionCheckResult {
   isUpdateAvailable: boolean;
 }
 
+// The pin is a patch range (`v0.9.x`): every `v0.9.N` is already covered, so only a newer
+// minor or major counts as an update.
 function parseVersion(tag: string): [number, number, number] | null {
-  const match = /^v?(\d+)\.(\d+)\.(\d+)/.exec(tag);
+  const match = /^v?(\d+)\.(\d+)\.(\d+|x)/.exec(tag);
   if (!match) return null;
-  return [Number(match[1]), Number(match[2]), Number(match[3])];
+  return [Number(match[1]), Number(match[2]), match[3] === "x" ? Infinity : Number(match[3])];
 }
 
 function isNewer(latest: string, current: string): boolean {

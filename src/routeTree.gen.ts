@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConfigureRouteImport } from './routes/configure'
 import { Route as GeneratingRouteImport } from './routes/generating'
+import { Route as ModsRouteImport } from './routes/mods'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,44 @@ const GeneratingRoute = GeneratingRouteImport.update({
   path: '/generating',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModsRoute = ModsRouteImport.update({
+  id: '/mods',
+  path: '/mods',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/configure': typeof ConfigureRoute
   '/generating': typeof GeneratingRoute
+  '/mods': typeof ModsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/configure': typeof ConfigureRoute
   '/generating': typeof GeneratingRoute
+  '/mods': typeof ModsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/configure': typeof ConfigureRoute
   '/generating': typeof GeneratingRoute
+  '/mods': typeof ModsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/configure' | '/generating'
+  fullPaths: '/' | '/configure' | '/generating' | '/mods'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/configure' | '/generating'
-  id: '__root__' | '/' | '/configure' | '/generating'
+  to: '/' | '/configure' | '/generating' | '/mods'
+  id: '__root__' | '/' | '/configure' | '/generating' | '/mods'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ConfigureRoute: typeof ConfigureRoute
   GeneratingRoute: typeof GeneratingRoute
+  ModsRoute: typeof ModsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GeneratingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mods': {
+      id: '/mods'
+      path: '/mods'
+      fullPath: '/mods'
+      preLoaderRoute: typeof ModsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ConfigureRoute: ConfigureRoute,
   GeneratingRoute: GeneratingRoute,
+  ModsRoute: ModsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

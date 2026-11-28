@@ -2,6 +2,7 @@ import { createRootRoute, Outlet } from "@tanstack/react-router";
 import { BrandHeader } from "@/components/brand/brand-header";
 import { InfoPopover } from "@/components/brand/info-popover";
 import { LanguageSwitcher } from "@/components/brand/language-switcher";
+import { ScreenSwitch } from "@/components/brand/screen-switch";
 
 export const Route = createRootRoute({
   component: RootLayout,
@@ -16,6 +17,7 @@ function RootLayout() {
       <div className="bg-background sticky top-0 z-20 flex items-center justify-between border-b">
         <BrandHeader />
         <div className="flex items-center gap-2 pr-6">
+          <ScreenSwitch />
           <InfoPopover />
           <LanguageSwitcher />
         </div>

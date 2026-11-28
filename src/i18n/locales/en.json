@@ -160,6 +160,22 @@
 			"compressionHint": "Compression makes the download smaller but costs time the first time each file is read in game. Images, audio, video and fonts are never compressed again.",
 			"maxSizeLabel": "Largest archive (MB)",
 			"maxSizeHint": "Folders bigger than this are split into several archives. Default 300 MB."
+		},
+		"mods": {
+			"title": "Mods and DLC",
+			"description": "Whether players can add mods to this game, and the official DLC shipped with it. Both need your game's package.json, which gives the game's name and version.",
+			"allowLabel": "Allow mods",
+			"allowHint": "Off: players' mods are never loaded, while your official DLC still are. On: your game's package.json decides (roves.mods), and mods are allowed when it says nothing.",
+			"dlcLabel": "Official DLC",
+			"dlcHint": "Shipped in a dlc folder next to the game. Add a DLC project folder (it is packed and recorded in your game project first) or a recorded .rovesmod file.",
+			"addDlcFolder": "Add DLC folder",
+			"addDlcFile": "Add .rovesmod file",
+			"addDlcTitle": "Choose a DLC",
+			"removeDlc": "Remove this DLC",
+			"projectDirLabel": "Game project folder",
+			"projectDirHint": "The folder with your game's package.json, which gives the game's name and version and records its DLC.",
+			"projectDirAuto": "Found automatically above the build folder",
+			"projectDirTitle": "Choose the game project folder"
 		}
 	},
 	"generating": {
@@ -205,5 +221,73 @@
 		"downloadLatest": "Download latest version",
 		"cacheSize": "Downloaded players",
 		"clearCache": "Clear cache"
+	},
+	"screens": {
+		"game": "Game",
+		"mods": "Mods & DLC"
+	},
+	"mods": {
+		"title": "Mods and DLC",
+		"description": "Create a mod or DLC project for a game, check it against a packaged game, pack it into a .rovesmod file and try it in the game.",
+		"errorTitle": "Something went wrong",
+		"noFolder": "No folder chosen",
+		"kind": {
+			"mod": "Mod",
+			"dlc": "DLC"
+		},
+		"create": {
+			"title": "Create an add-on",
+			"description": "A new TypeScript project for one game, ready to build.",
+			"kindLabel": "Kind",
+			"gamePackageLabel": "Packaged game",
+			"gamePackageHint": "The unzipped Roves package of the game (the folder with its executable), made with mod support.",
+			"gameProjectLabel": "Game source project",
+			"gameProjectHint": "Your game's project folder, with its package.json.",
+			"nameLabel": "Name",
+			"namePlaceholder": "New ending",
+			"idLabel": "Id",
+			"idHint": "An npm package name, unique and stable, e.g. @me/new-ending. Filled in from the name until you change it.",
+			"descriptionLabel": "Description",
+			"authorLabel": "Author",
+			"locationLabel": "Create in",
+			"locationHintMod": "The project goes in a new folder named after the id.",
+			"locationHintDlc": "The project goes in a new folder named after the id. Leave it empty to create it in the game project's dlc-src folder.",
+			"locationDefaultDlc": "The game project's dlc-src folder",
+			"targetPreview": "New folder:",
+			"gitLabel": "Initialize a git repository",
+			"installLabel": "Install the npm packages (needs npm)",
+			"createButton": "Create",
+			"creating": "Creating…",
+			"created": "Project created",
+			"openCreated": "Open it"
+		},
+		"open": {
+			"title": "Open an add-on",
+			"description": "A mod or DLC project folder, with its package.json.",
+			"browse": "Open add-on folder…",
+			"browseTitle": "Choose an add-on folder",
+			"noPackageJson": "{{dir}} has no package.json.",
+			"coverAlt": "Cover image",
+			"gameLine": "For {{name}} {{version}}",
+			"noGame": "No game set in package.json (roves.game).",
+			"packagedGameLabel": "Packaged game",
+			"packagedGameHint": "An unzipped Roves package of the game, to check the add-on against and to try it in.",
+			"check": "Check",
+			"checking": "Checking…",
+			"compatible": "Compatible",
+			"incompatible": "Not compatible",
+			"notChecked": "Checked only by the player: {{items}}",
+			"tryInGame": "Try in game",
+			"stop": "Stop",
+			"devRunning": "The game is running with this folder loaded. Changes in overrides/ show up at once; other changes restart the game.",
+			"outDirLabel": "Output folder",
+			"projectDirLabel": "Game project folder",
+			"projectDirHint": "Where the DLC is recorded (roves-dlc.json).",
+			"projectDirAuto": "Found automatically above the DLC folder",
+			"pack": "Pack",
+			"packing": "Packing…",
+			"packed": "Packed",
+			"registered": " Recorded in {{file}}."
+		}
 	}
 }
