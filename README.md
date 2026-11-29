@@ -5,7 +5,7 @@ The frontend and Rust packager read the same `src/lib/shell-version.txt` pin; th
 version and downloaded release cannot drift through separate version constants. The pin is
 the patch range v0.9.x: Packmaster uses the newest published v0.9.N player, so player fixes
 arrive without a new Packmaster release (v0.9.0 was the first CEF player release; v0.7.15 and
-older are Servo shells with a different layout). The roves-cli sidecar is pinned to 0.6.1
+older are Servo shells with a different layout). The roves-cli sidecar is pinned to 0.7.0
 (`src/lib/roves-cli-version.txt`).
 
 A desktop GUI for packaging a web-built game into [Roves](https://github.com/DRincs-Productions/roves)
@@ -74,8 +74,8 @@ same as the portable/installable paths above.
   such engine package). When off, the package contains no `mcp/` folder.
 - **Game content (Advanced)**: how the game is stored in `game/` (roves-cli `--content-layout`,
   `--compression-level`, `--max-archive-size`). *Archives* (default) packs it into
-  `roves-content.json`, `code.pack` (all JS, CSS, HTML, JSON, WASM) and `data-<folder>.pack`
-  archives that the player memory-maps; *Loose files* copies the build. Compression 0 (default,
+  `roves-content.json`, `code.pack` (all JS, CSS, HTML, JSON, WASM) and one archive per folder
+  (`assets-images.pack`, `root.pack`) that the player memory-maps; *Loose files* copies the build. Compression 0 (default,
   fastest in game) to 9; largest archive 300 MB by default.
 
 ## What it does
