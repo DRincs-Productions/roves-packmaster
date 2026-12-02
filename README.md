@@ -150,6 +150,11 @@ Every screen shows the Roves icon and wordmark, and is available in nine languag
 
 ## Development
 
+Run `npm install` and `npm run dev`, then open <http://localhost:1420/> to preview the
+interface in a browser. **Browse** selects a demo game folder. Settings last until you
+reload the tab, and the generation screen uses a simulated result. Use Tauri below for
+real files, packaging, signing and mod operations.
+
 ```bash
 npm install
 npm run sidecar     # downloads the pinned roves-cli sidecar (src/lib/roves-cli-version.txt)
