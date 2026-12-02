@@ -100,7 +100,7 @@ jobs:
           if [ "${{ matrix.os_name }}" = "macos" ]; then
             bun run tauri build --bundles app
           else
-            bun run tauri build -- --no-bundle
+            bun run tauri build --no-bundle
           fi
 
       - name: stage build output
