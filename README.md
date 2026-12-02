@@ -138,13 +138,15 @@ for the concepts.
   by default the nearest one above the build folder).
 - **"Mods & DLC" screen** (the switch in the header, next to "Game"): **create** a TypeScript
   mod or DLC project (`roves mod create`; a mod needs the unzipped package of the game, a DLC
-  the game's source project; a created project opens at once), then **open** an add-on
+  the game's source project; a created project opens at once), or **open** an add-on
   folder — like the Game screen, **Browse** picks it and **Continue** reads its `package.json`
-  — to see its name, id, version, kind, game and cover (the last folder opened is remembered
-  across launches and is where the folder dialog starts), **check** it against a packaged game (`roves mod check`), **pack** it
-  into a `.rovesmod` (`roves mod pack`; a DLC is also recorded in the game project's
-  `roves-dlc.json`) and **try it in the game** (`roves mod dev`, stopped with Stop, when you
-  leave the screen or when Packmaster closes).
+  (the last folder opened is remembered across launches and is where the folder dialog
+  starts). An opened add-on replaces the screen with its own workspace, headed by its name:
+  its id, version, kind, game and cover, **check** against a packaged game
+  (`roves mod check`), **pack** into a `.rovesmod` (`roves mod pack`; a DLC is also recorded
+  in the game project's `roves-dlc.json`) and **try it in the game** (`roves mod dev`, stopped
+  with Stop, with **Back**, when you leave the screen or when Packmaster closes). **Back**
+  returns to the open/create landing.
 
 Every screen shows the Roves icon and wordmark, and is available in nine languages
 (English, Italian, Chinese, Japanese, Korean, Spanish, French, Russian, German) — see
