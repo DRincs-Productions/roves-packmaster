@@ -74,7 +74,7 @@ function SourceView() {
   return (
     <section className="source-hero my-auto w-full max-w-5xl">
       <div className="source-hero-panel grid md:grid-cols-[1.12fr_0.88fr]">
-        <div className="flex min-w-0 flex-col justify-center gap-6 p-5 sm:p-8 lg:p-11 lg:pl-[calc(var(--hero-slant)+0.75rem)]">
+        <div className="flex min-w-0 flex-col justify-center gap-6 p-5 sm:p-8 lg:p-11">
           <div className="space-y-3">
             <h1 className="page-title">{t("source.title")}</h1>
             <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
@@ -92,7 +92,7 @@ function SourceView() {
                 <div
                   id="source-dir"
                   title={selectedDir ?? undefined}
-                  className="border-input bg-transparent text-muted-foreground flex h-10 min-w-0 flex-1 items-center truncate rounded-md border px-3 text-sm"
+                  className="cut-field flex h-10 min-w-0 flex-1 items-center truncate border border-transparent px-3 text-sm text-muted-foreground"
                 >
                   {selectedDir ?? t("source.pathPlaceholder")}
                 </div>
@@ -134,7 +134,7 @@ function SourceView() {
             </Button>
           </div>
         </div>
-        <div className="source-art order-first grid place-items-center border-b border-border px-6 py-5 md:order-last md:border-b-0 md:border-l">
+        <div className="source-art order-first grid place-items-center border-b px-6 py-5 md:order-last md:border-b-0 md:border-l">
           <img
             src={mascot}
             alt=""

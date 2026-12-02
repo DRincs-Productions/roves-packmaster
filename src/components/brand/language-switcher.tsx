@@ -18,7 +18,11 @@ export function LanguageSwitcher() {
         if (value) i18n.changeLanguage(value);
       }}
     >
-      <SelectTrigger size="sm" className="w-36">
+      {/* cut-frame (index.css): chamfered red-edged frame drawn behind the trigger. */}
+      <SelectTrigger
+        size="sm"
+        className="cut-frame w-36 rounded-none border-0 bg-transparent pl-3 shadow-none"
+      >
         <SelectValue>
           {(value: string | null) => (value ? languageNames[value as SupportedLanguage] : "")}
         </SelectValue>

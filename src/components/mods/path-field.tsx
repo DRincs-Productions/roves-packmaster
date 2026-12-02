@@ -55,7 +55,7 @@ export function PathField({
           id={id}
           title={value ?? undefined}
           aria-describedby={hintId}
-          className="border-input text-muted-foreground flex h-9 min-w-0 flex-1 items-center truncate rounded-md border bg-transparent px-3 text-sm"
+          className="cut-field flex h-9 min-w-0 flex-1 items-center truncate border border-transparent px-3 text-sm text-muted-foreground"
         >
           {value ?? placeholder}
         </output>

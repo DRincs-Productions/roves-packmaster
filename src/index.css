@@ -36,6 +36,12 @@
   --art-mid: #2e201b;
   --art-edge: #231915;
   --art-shadow: #120b09b3;
+  /* Chamfered frames (source hero, header Game/Mods switch, language trigger). */
+  --frame-edge: #ff3d2e;
+  --frame-edge-alt: #ff8a2a;
+  --frame-detail: #ffa36e5c;
+  --frame-surface-top: #2d211c;
+  --frame-surface-bottom: #170f0d;
   --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
   --font-heading: "Metal Mania", cursive;
 }
@@ -63,6 +69,11 @@
   --art-mid: #f3e3d8;
   --art-edge: #efe4da;
   --art-shadow: #5a2a1f40;
+  --frame-edge: #c8281c;
+  --frame-edge-alt: #dc5612;
+  --frame-detail: #c2410c59;
+  --frame-surface-top: #fffcf8;
+  --frame-surface-bottom: #f3e4d8;
 }
 
 @theme inline {
@@ -126,39 +137,147 @@ body {
   text-wrap: balance;
 }
 
-/* Source hero silhouette: a parallelogram (top/bottom horizontal, both sides leaning right at
-   the top) drawn as two layers clipped by the same shape. The outer layer shows the border colour
-   in its 1px padding; the inner panel carries the card fill and all
-   content. Percentages resolve per element, so the inner shape tracks the outer one 1px in.
-   Below lg the slant stays under the content padding (p-5/p-8 = 20/32px, minus a 3px focus
-   ring): 12px at narrow widths, 20px at 800px. From lg (1024px) it ramps to 64px-80px (80px
-   from 1280px) to read as a bold lean, and the first content column's left padding grows to
-   slant + 12px (index.tsx, lg:pl-[...]) so text and focus rings clear the cut top-left corner.
-   The cut bottom-right corner only crops the art panel's backdrop; the mascot stays centred.
-   Content itself is not transformed, so it stays upright. */
+/* Chamfered silhouette shared by the source hero, the header controls, buttons and fields:
+   horizontal and vertical edges, a large 45deg cut at the top-left and bottom-right corners
+   (--c) and a small one at the other two (--s, 0 on buttons and fields). On elements that can
+   hold children it is only ever drawn by decorative pseudo-element layers behind the real
+   content (z-index -1 inside an isolated parent, pointer-events none), never by clipping the
+   controls themselves, so focus rings, hover/active colours, pointer hit areas and popups are
+   untouched. Native inputs (no pseudo-elements) clip themselves instead: see .cut-field.
+   Each frame is two layers: an outer one filled with the red/orange edge gradient, and a
+   surface layer inset by the edge width. A 45deg cut moved inward by d keeps the same stroke
+   width along the diagonal when its leg shrinks by d * (2 - sqrt 2) ~= 0.586d, hence the
+   0.586 factors below (and + 0.586d when it moves outward, for the focus ring). */
+.source-hero::before,
+.source-hero::after,
+.cut-frame::before,
+.cut-frame::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.source-hero::before,
+.source-hero::after,
+.cut-frame::before,
+.cut-frame::after,
+.cut-field {
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--s)) 0,
+    100% var(--s),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--s) 100%,
+    0 calc(100% - var(--s)),
+    0 var(--c)
+  );
+}
+
+/* Source hero. The large cut grows from 28px (phones) to 52px (>=1160px wide). Content keeps
+   the plain p-5/p-8/p-11 padding (index.tsx): its corner sits further in along the diagonal
+   than the cut plus the inner detail line plus a 3px focus ring at every breakpoint, and on
+   phones the top-left cut falls on the art banner, the bottom-right one beside the left-aligned
+   Continue button. */
 .source-hero {
-  --hero-slant: clamp(0.75rem, 2.5vw, 2rem);
-  --hero-shape: polygon(var(--hero-slant) 0, 100% 0, calc(100% - var(--hero-slant)) 100%, 0 100%);
-  padding: 1px;
-  background: var(--border);
-  clip-path: var(--hero-shape);
+  --hero-cut: clamp(1.75rem, 4.5vw, 3.25rem);
+  --hero-cut-sm: 0.75rem;
+  --hero-edge-w: 2px;
+  --hero-detail-inset: 7px;
+  position: relative;
+  isolation: isolate;
+  filter: drop-shadow(0 18px 28px var(--art-shadow));
 }
 
-@media (width >= 64rem) {
-  .source-hero {
-    --hero-slant: clamp(4rem, 6.25vw, 5rem);
-  }
+.source-hero::before {
+  --c: var(--hero-cut);
+  --s: var(--hero-cut-sm);
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    var(--frame-edge),
+    var(--frame-edge-alt) 55%,
+    var(--frame-edge)
+  );
 }
 
+/* Molded surface: a warm top-lit gradient with a faint orange sheen along the top edge. */
+.source-hero::after {
+  --c: calc(var(--hero-cut) - 0.586 * var(--hero-edge-w));
+  --s: calc(var(--hero-cut-sm) - 0.586 * var(--hero-edge-w));
+  inset: var(--hero-edge-w);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--frame-edge-alt) 10%, transparent),
+      transparent 24%
+    ),
+    linear-gradient(165deg, var(--frame-surface-top), var(--frame-surface-bottom));
+}
+
+/* The panel holds the content inside the edge stroke, so the art banner below meets the
+   surface layer exactly. */
 .source-hero-panel {
-  background: var(--card);
-  clip-path: var(--hero-shape);
+  position: relative;
+  padding: var(--hero-edge-w);
 }
 
+/* Thin secondary contour 7px inside the edge: one 1px ring (outer outline, then the inner one,
+   joined by a zero-width seam and cut out with evenodd). Drawn above the art banner, but it
+   stays in the padding gutter and ignores the pointer. */
+.source-hero-panel::after {
+  --c: calc(var(--hero-cut) - 0.586 * var(--hero-detail-inset));
+  --s: calc(var(--hero-cut-sm) - 0.586 * var(--hero-detail-inset));
+  --ci: calc(var(--c) - 0.586px);
+  --si: calc(var(--s) - 0.586px);
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: var(--hero-detail-inset);
+  pointer-events: none;
+  background: var(--frame-detail);
+  clip-path: polygon(
+    evenodd,
+    var(--c) 0,
+    calc(100% - var(--s)) 0,
+    100% var(--s),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--s) 100%,
+    0 calc(100% - var(--s)),
+    0 var(--c),
+    var(--c) 0,
+    calc(1px + var(--ci)) 1px,
+    calc(100% - 1px - var(--si)) 1px,
+    calc(100% - 1px) calc(1px + var(--si)),
+    calc(100% - 1px) calc(100% - 1px - var(--ci)),
+    calc(100% - 1px - var(--ci)) calc(100% - 1px),
+    calc(1px + var(--si)) calc(100% - 1px),
+    1px calc(100% - 1px - var(--si)),
+    1px calc(1px + var(--ci)),
+    calc(1px + var(--ci)) 1px
+  );
+}
+
+/* The art banner only holds the (decorative) mascot, so it can be clipped directly to the
+   surface's corners: top-left + top-right while it sits on top (phones), top-right +
+   bottom-right once it becomes the right column (md). */
 .source-art {
+  --c: calc(var(--hero-cut) - 0.586 * var(--hero-edge-w));
+  --s: calc(var(--hero-cut-sm) - 0.586 * var(--hero-edge-w));
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  border-color: color-mix(in oklab, var(--frame-edge) 45%, transparent);
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--s)) 0,
+    100% var(--s),
+    100% 100%,
+    0 100%,
+    0 var(--c)
+  );
   background: radial-gradient(
     ellipse at 50% 53%,
     var(--art-glow),
@@ -192,7 +311,251 @@ body {
   border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
 }
 
+@media (width >= 48rem) {
+  .source-art {
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--s)) 0,
+      100% var(--s),
+      100% calc(100% - var(--c)),
+      calc(100% - var(--c)) 100%,
+      0 100%
+    );
+  }
+}
+
 .source-art img {
   filter: drop-shadow(0 16px 18px var(--art-shadow));
   scale: -1 1;
+}
+
+/* .cut-frame: the silhouette at control scale, drawn by ::before (edge) and ::after (surface)
+   with fills taken from --cut-edge-fill / --cut-surface-fill. Defaults are the header controls
+   (Game/Mods switch, language trigger: bright edge, 9px cut); the tab list's horizontal padding
+   (screen-switch.tsx, px-2) keeps the tab corners outside the cuts. Standard buttons
+   (ui/button.tsx) set their palette per data-variant below. The element rules live in the
+   components layer so utility classes (e.g. `absolute`, `[--cut:6px]`) still win. */
+@layer components {
+  .cut-frame {
+    --cut: 9px;
+    --cut-sm: 3px;
+    --cut-edge-w: 1.5px;
+    --cut-edge-fill: linear-gradient(100deg, var(--frame-edge), var(--frame-edge-alt));
+    --cut-surface-fill: linear-gradient(
+      180deg,
+      var(--frame-surface-top),
+      var(--frame-surface-bottom)
+    );
+    --cut-surface-tint: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--frame-edge) 16%, var(--frame-surface-top)),
+      var(--frame-surface-bottom)
+    );
+    position: relative;
+    isolation: isolate;
+  }
+
+  .cut-frame:not([data-slot="button"]):is(button:hover, [data-popup-open]) {
+    --cut-surface-fill: var(--cut-surface-tint);
+  }
+
+  /* Buttons: only the primary action gets the bright red/orange edge; outline buttons get a
+     dim warm one, ghost buttons (toolbar icons) stay frameless until hovered. */
+  .cut-frame[data-slot="button"] {
+    --cut: 8px;
+    --cut-sm: 0px;
+    --cut-edge-w: 1px;
+    --cut-edge-fill: transparent;
+    --cut-surface-fill: transparent;
+  }
+
+  [data-slot="button"][data-variant="default"] {
+    --cut-edge-w: 1.5px;
+    --cut-edge-fill: linear-gradient(100deg, var(--frame-edge-alt), var(--frame-edge));
+    --cut-surface-fill: linear-gradient(180deg, var(--primary-hover), var(--primary));
+  }
+
+  [data-slot="button"][data-variant="default"]:hover {
+    --cut-surface-fill: var(--primary-hover);
+  }
+
+  [data-slot="button"][data-variant="outline"] {
+    --cut-edge-fill: color-mix(in oklab, var(--frame-edge) 28%, var(--input));
+    --cut-surface-fill: linear-gradient(
+      180deg,
+      var(--frame-surface-top),
+      var(--frame-surface-bottom)
+    );
+  }
+
+  [data-slot="button"][data-variant="outline"]:is(:hover, [aria-expanded="true"]) {
+    --cut-edge-fill: color-mix(in oklab, var(--frame-edge) 55%, var(--input));
+    --cut-surface-fill: var(--cut-surface-tint);
+  }
+
+  [data-slot="button"][data-variant="secondary"] {
+    --cut-edge-fill: var(--border);
+    --cut-surface-fill: var(--secondary);
+  }
+
+  [data-slot="button"][data-variant="secondary"]:is(:hover, [aria-expanded="true"]) {
+    --cut-surface-fill: color-mix(in oklab, var(--secondary), var(--foreground) 5%);
+  }
+
+  [data-slot="button"][data-variant="ghost"]:is(:hover, [aria-expanded="true"]) {
+    --cut-surface-fill: var(--muted);
+  }
+
+  [data-slot="button"][data-variant="destructive"] {
+    --cut-edge-fill: color-mix(in oklab, var(--destructive) 45%, transparent);
+    --cut-surface-fill: color-mix(in oklab, var(--destructive) 10%, transparent);
+  }
+
+  [data-slot="button"][data-variant="destructive"]:hover {
+    --cut-surface-fill: color-mix(in oklab, var(--destructive) 20%, transparent);
+  }
+
+  [data-slot="button"][aria-invalid="true"] {
+    --cut-edge-fill: var(--destructive);
+  }
+
+  /* Disabled framed buttons: a neutral edge and a hatched surface, so a disabled Continue reads
+     as unavailable rather than as a faded primary. Ghost and link buttons stay frameless. */
+  [data-slot="button"]:is(:disabled, [data-disabled]):not(
+    [data-variant="ghost"],
+    [data-variant="link"]
+  ) {
+    --cut-edge-w: 1px;
+    --cut-edge-fill: var(--border);
+    --cut-surface-fill: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--muted) 90%, transparent) 0 4px,
+      color-mix(in oklab, var(--muted) 45%, transparent) 4px 8px
+    );
+  }
+}
+
+.cut-frame::before {
+  --c: var(--cut);
+  --s: var(--cut-sm);
+  inset: 0;
+  background: var(--cut-edge-fill);
+}
+
+.cut-frame::after {
+  --c: calc(var(--cut) - 0.586 * var(--cut-edge-w));
+  --s: calc(var(--cut-sm) - 0.586 * var(--cut-edge-w));
+  inset: var(--cut-edge-w);
+  background: var(--cut-surface-fill);
+}
+
+/* Keyboard focus: the edge layer turns into a ring-coloured band that also grows 2px outward,
+   following the chamfer (a rectangular box-shadow ring would not). */
+.cut-frame:focus-visible::before,
+.cut-frame:has(:focus-visible)::before {
+  --focus-w: 2px;
+  --c: calc(var(--cut) + 0.586 * var(--focus-w));
+  --s: calc(var(--cut-sm) + 0.586 * var(--focus-w));
+  inset: calc(-1 * var(--focus-w));
+  background: var(--ring);
+}
+
+/* .cut-field: the same top-left/bottom-right cut for native inputs and read-only path boxes,
+   which cannot carry pseudo-elements. The element clips itself (shared polygon above) and
+   paints everything with background layers on a transparent border: the edge colour under
+   the padding-box surface shows as the straight 1px border, and two corner-sized gradients
+   draw the diagonal strokes exactly on the clip line (50% of a "to bottom right" gradient
+   across a cut x cut square is the line x + y = cut). Focus stays inside the clip: the edge
+   turns ring-coloured and doubles via an inset shadow and a 2px diagonal. Inside an
+   InputGroup only the group is framed. */
+@layer components {
+  .cut-field {
+    --cut: 8px;
+    --cut-sm: 0px;
+    --c: var(--cut);
+    --s: var(--cut-sm);
+    --field-edge: color-mix(in oklab, var(--frame-edge) 22%, var(--input));
+    --field-diag: 1px;
+    --field-surface: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--frame-surface-bottom) 70%, transparent),
+      color-mix(in oklab, var(--frame-surface-bottom) 40%, transparent)
+    );
+    background-image:
+      linear-gradient(
+        to bottom right,
+        transparent 50%,
+        var(--field-edge) 50% calc(50% + var(--field-diag)),
+        transparent 0
+      ),
+      linear-gradient(
+        to top left,
+        transparent 50%,
+        var(--field-edge) 50% calc(50% + var(--field-diag)),
+        transparent 0
+      ),
+      var(--field-surface), linear-gradient(var(--field-edge), var(--field-edge));
+    background-origin: border-box;
+    background-clip: border-box, border-box, padding-box, border-box;
+    background-size:
+      var(--cut) var(--cut),
+      var(--cut) var(--cut),
+      100% 100%,
+      100% 100%;
+    background-position:
+      left top,
+      right bottom,
+      0 0,
+      0 0;
+    background-repeat: no-repeat;
+  }
+
+  .cut-field:is(input, textarea):hover:not(:disabled, :focus-visible) {
+    --field-edge: color-mix(in oklab, var(--frame-edge) 45%, var(--input));
+  }
+
+  .cut-field:focus-visible,
+  .cut-field:has([data-slot="input-group-control"]:focus-visible) {
+    --field-edge: var(--ring);
+    --field-diag: 2px;
+    box-shadow: inset 0 0 0 1px var(--field-edge);
+  }
+
+  .cut-field[aria-invalid="true"],
+  .cut-field:has([data-slot][aria-invalid="true"]) {
+    --field-edge: var(--destructive);
+  }
+
+  .cut-field:disabled,
+  .cut-field:has([data-slot="input-group-control"]:disabled) {
+    --field-edge: var(--border);
+    --field-surface: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--muted) 80%, transparent) 0 4px,
+      transparent 4px 8px
+    );
+  }
+
+  .cut-field[data-slot="input-group-control"] {
+    background-image: none;
+  }
+}
+
+.cut-field[data-slot="input-group-control"] {
+  clip-path: none;
+}
+
+/* Selected Game/Mods tab: a background-only chamfer (top-left + bottom-right, matching the
+   frame), so the tab itself is never clipped. */
+.cut-tab[data-active] {
+  background-image: linear-gradient(
+    135deg,
+    transparent 4px,
+    color-mix(in oklab, var(--frame-edge) 28%, var(--frame-surface-top)) 4px calc(100% - 4px),
+    transparent calc(100% - 4px)
+  );
+}
+
+.cut-tab[data-active] svg {
+  color: var(--primary);
 }
