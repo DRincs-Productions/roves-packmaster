@@ -218,12 +218,12 @@
 		"trigger": "О Roves Packmaster",
 		"description": "Roves — это веб-игровой движок, который распространяет вашу игру как настоящее desktop-приложение, а не как вкладку браузера. Packmaster — это инструмент, который упаковывает её для вас.",
 		"packmasterVersion": "Версия Packmaster",
-		"shellVersion": "Версия плеера",
+		"shellVersion": "Версия оболочки",
 		"shellStatus": "Статус",
 		"updateAvailable": "Доступно обновление",
 		"upToDate": "Актуальная версия",
 		"downloadLatest": "Скачать последнюю версию",
-		"cacheSize": "Загруженные плееры",
+		"cacheSize": "Загруженные пакеты",
 		"clearCache": "Очистить кэш"
 	},
 	"screens": {

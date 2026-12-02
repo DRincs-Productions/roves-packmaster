@@ -218,12 +218,12 @@
 		"trigger": "Über Roves Packmaster",
 		"description": "Roves ist eine webbasierte Spiele-Engine, die dein Spiel als echte Desktop-App statt als Browser-Tab bereitstellt. Packmaster ist das Werkzeug, das es für dich verpackt.",
 		"packmasterVersion": "Packmaster-Version",
-		"shellVersion": "Player-Version",
+		"shellVersion": "Shell-Version",
 		"shellStatus": "Status",
 		"updateAvailable": "Update verfügbar",
 		"upToDate": "Aktuell",
 		"downloadLatest": "Neueste Version herunterladen",
-		"cacheSize": "Heruntergeladene Player",
+		"cacheSize": "Heruntergeladene Pakete",
 		"clearCache": "Cache leeren"
 	},
 	"screens": {

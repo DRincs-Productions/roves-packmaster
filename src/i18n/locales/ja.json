@@ -218,12 +218,12 @@
 		"trigger": "Roves Packmaster について",
 		"description": "Roves は、ゲームをブラウザのタブではなく本物のデスクトップアプリとして配布する、Web ベースのゲームエンジンです。Packmaster はそれをパッケージ化するツールです。",
 		"packmasterVersion": "Packmaster のバージョン",
-		"shellVersion": "プレイヤーのバージョン",
+		"shellVersion": "シェルのバージョン",
 		"shellStatus": "状態",
 		"updateAvailable": "更新があります",
 		"upToDate": "最新です",
 		"downloadLatest": "最新バージョンをダウンロード",
-		"cacheSize": "ダウンロード済みのプレイヤー",
+		"cacheSize": "ダウンロード済みのパッケージ",
 		"clearCache": "キャッシュを削除"
 	},
 	"screens": {

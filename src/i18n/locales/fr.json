@@ -218,12 +218,12 @@
 		"trigger": "À propos de Roves Packmaster",
 		"description": "Roves est un moteur de jeu basé sur le web qui distribue votre jeu comme une véritable application de bureau plutôt qu'un onglet de navigateur. Packmaster est l'outil qui l'empaquette pour vous.",
 		"packmasterVersion": "Version de Packmaster",
-		"shellVersion": "Version du lecteur",
+		"shellVersion": "Version du shell",
 		"shellStatus": "État",
 		"updateAvailable": "Mise à jour disponible",
 		"upToDate": "À jour",
 		"downloadLatest": "Télécharger la dernière version",
-		"cacheSize": "Lecteurs téléchargés",
+		"cacheSize": "Paquets téléchargés",
 		"clearCache": "Vider le cache"
 	},
 	"screens": {
