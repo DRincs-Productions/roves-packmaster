@@ -126,38 +126,33 @@ body {
   text-wrap: balance;
 }
 
-/* Diamond motif: a small red rhombus before shared page headings. Decorative only, drawn
-   in the inline flow (no clipping of the heading's text or its focus outline). */
-.page-title::before {
-  content: "";
-  display: inline-block;
-  width: 0.28em;
-  height: 0.28em;
-  margin-right: 0.38em;
-  vertical-align: 0.2em;
-  background: var(--primary);
-  rotate: 45deg;
+/* Source hero silhouette: a parallelogram (top/bottom horizontal, both sides leaning right at
+   the top) drawn as two layers clipped by the same shape. The outer layer shows the border colour
+   in its 1px padding; the inner panel carries the card fill and all
+   content. Percentages resolve per element, so the inner shape tracks the outer one 1px in.
+   Below lg the slant stays under the content padding (p-5/p-8 = 20/32px, minus a 3px focus
+   ring): 12px at narrow widths, 20px at 800px. From lg (1024px) it ramps to 64px-80px (80px
+   from 1280px) to read as a bold lean, and the first content column's left padding grows to
+   slant + 12px (index.tsx, lg:pl-[...]) so text and focus rings clear the cut top-left corner.
+   The cut bottom-right corner only crops the art panel's backdrop; the mascot stays centred.
+   Content itself is not transformed, so it stays upright. */
+.source-hero {
+  --hero-slant: clamp(0.75rem, 2.5vw, 2rem);
+  --hero-shape: polygon(var(--hero-slant) 0, 100% 0, calc(100% - var(--hero-slant)) 100%, 0 100%);
+  padding: 1px;
+  background: var(--border);
+  clip-path: var(--hero-shape);
 }
 
-/* The same diamond marks the active screen in the header's default-variant tabs. It sits in
-   the list's own padding, so it never covers the label or the trigger's focus ring. */
-[data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"]::before {
-  content: "";
-  position: absolute;
-  bottom: -3px;
-  left: 50%;
-  width: 5px;
-  height: 5px;
-  translate: -50% 0;
-  rotate: 45deg;
-  background: var(--primary);
-  opacity: 0;
-  transition: opacity 150ms ease;
-  pointer-events: none;
+@media (width >= 64rem) {
+  .source-hero {
+    --hero-slant: clamp(4rem, 6.25vw, 5rem);
+  }
 }
 
-[data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"][data-active]::before {
-  opacity: 1;
+.source-hero-panel {
+  background: var(--card);
+  clip-path: var(--hero-shape);
 }
 
 .source-art {
