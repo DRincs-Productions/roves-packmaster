@@ -96,7 +96,12 @@ export function CreateAddonCard({ onOpen }: CreateAddonCardProps) {
       <CardContent className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">
           <Label htmlFor="addon-kind">{t("mods.create.kindLabel")}</Label>
-          <Select value={kind} onValueChange={(value) => setKind(value as AddonKind)}>
+          {/* `items` makes SelectValue show the translated label, not the raw value. */}
+          <Select
+            value={kind}
+            items={{ mod: t("mods.kind.mod"), dlc: t("mods.kind.dlc") }}
+            onValueChange={(value) => setKind(value as AddonKind)}
+          >
             <SelectTrigger id="addon-kind" className="w-64">
               <SelectValue />
             </SelectTrigger>

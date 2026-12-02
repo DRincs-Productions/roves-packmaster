@@ -267,7 +267,6 @@
 		"open": {
 			"title": "Apri un'estensione",
 			"description": "La cartella di un progetto di mod o DLC, con il suo package.json.",
-			"browse": "Apri cartella dell'estensione…",
 			"browseTitle": "Scegli la cartella di un'estensione",
 			"noPackageJson": "{{dir}} non contiene un package.json.",
 			"coverAlt": "Immagine di copertina",

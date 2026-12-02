@@ -138,8 +138,10 @@ for the concepts.
   by default the nearest one above the build folder).
 - **"Mods & DLC" screen** (the switch in the header, next to "Game"): **create** a TypeScript
   mod or DLC project (`roves mod create`; a mod needs the unzipped package of the game, a DLC
-  the game's source project), then **open** an add-on folder to see its name, id, version,
-  kind, game and cover, **check** it against a packaged game (`roves mod check`), **pack** it
+  the game's source project; a created project opens at once), then **open** an add-on
+  folder — like the Game screen, **Browse** picks it and **Continue** reads its `package.json`
+  — to see its name, id, version, kind, game and cover (the last folder opened is remembered
+  across launches and is where the folder dialog starts), **check** it against a packaged game (`roves mod check`), **pack** it
   into a `.rovesmod` (`roves mod pack`; a DLC is also recorded in the game project's
   `roves-dlc.json`) and **try it in the game** (`roves mod dev`, stopped with Stop, when you
   leave the screen or when Packmaster closes).
@@ -156,8 +158,9 @@ The interface uses the Roves mascot and a warm, dark palette across packaging an
 Packmaster scaffolds mod and DLC projects without installing their dependencies.
 
 Run `bun install --frozen-lockfile` and `bun run dev`, then open <http://localhost:1420/> to preview the
-interface in a browser. **Browse** selects a demo game folder. Settings last until you
-reload the tab, and the generation screen uses a simulated result. Use Tauri below for
+interface in a browser. **Browse** selects a demo game folder; on "Mods & DLC" the add-on
+chooser selects a demo mod instead, whose `package.json` opens with **Continue**. Settings last
+until you reload the tab (only the demo add-on folder is kept, in local storage), and the generation screen uses a simulated result. Use Tauri below for
 real files, packaging, signing and mod operations.
 
 ```bash

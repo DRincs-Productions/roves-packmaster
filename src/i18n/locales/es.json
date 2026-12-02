@@ -267,7 +267,6 @@
 		"open": {
 			"title": "Abrir un complemento",
 			"description": "La carpeta de un proyecto de mod o DLC, con su package.json.",
-			"browse": "Abrir carpeta del complemento…",
 			"browseTitle": "Elige la carpeta de un complemento",
 			"noPackageJson": "{{dir}} no tiene package.json.",
 			"coverAlt": "Imagen de portada",

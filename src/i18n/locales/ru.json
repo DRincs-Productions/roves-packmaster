@@ -267,7 +267,6 @@
 		"open": {
 			"title": "Открыть дополнение",
 			"description": "Папка проекта мода или DLC с его package.json.",
-			"browse": "Открыть папку дополнения…",
 			"browseTitle": "Выберите папку дополнения",
 			"noPackageJson": "В {{dir}} нет package.json.",
 			"coverAlt": "Обложка",

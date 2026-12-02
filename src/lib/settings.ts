@@ -157,6 +157,10 @@ export interface PackmasterSettings {
   icon: IconSettings;
   content: ContentSettings;
   mods: ModsSettings;
+  /** The last add-on folder opened successfully on the "Mods & DLC" screen (src/routes/mods.tsx):
+   * proposed again on the next launch and used as the folder dialog's starting point. `null`
+   * until one is opened. */
+  addonDir: string | null;
 }
 
 // Defaults: every portable desktop player, nothing else (no installer, no mobile, no Steam,
@@ -199,6 +203,7 @@ export const defaultSettings: PackmasterSettings = {
     dlc: [],
     projectDir: null,
   },
+  addonDir: null,
 };
 
 // A single persisted store, loaded lazily on first access — every user
@@ -256,6 +261,8 @@ export async function loadSettings(): Promise<PackmasterSettings> {
     icon: { ...defaultSettings.icon, ...stored.icon },
     content: { ...defaultSettings.content, ...stored.content },
     mods: { ...defaultSettings.mods, ...stored.mods },
+    // Missing in settings saved before the Mods & DLC folder was remembered.
+    addonDir: typeof stored.addonDir === "string" ? stored.addonDir : defaultSettings.addonDir,
   };
 }
 

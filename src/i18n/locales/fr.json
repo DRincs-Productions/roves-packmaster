@@ -267,7 +267,6 @@
 		"open": {
 			"title": "Ouvrir une extension",
 			"description": "Le dossier d'un projet de mod ou de DLC, avec son package.json.",
-			"browse": "Ouvrir le dossier de l'extension…",
 			"browseTitle": "Choisir le dossier d'une extension",
 			"noPackageJson": "{{dir}} ne contient pas de package.json.",
 			"coverAlt": "Image de couverture",

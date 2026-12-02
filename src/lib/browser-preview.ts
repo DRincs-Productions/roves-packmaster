@@ -1,10 +1,48 @@
 import { mockIPC } from "@tauri-apps/api/mocks";
+import i18n from "@/i18n";
 import { version } from "../../package.json";
 
 const demoSource = "/preview/demo-game/dist";
+const demoAddon = "/preview/demo-addon";
+const demoAddonManifest = `${demoAddon}/package.json`;
+const demoAddonPackage = JSON.stringify({
+  name: "@demo/new-ending",
+  displayName: "New ending",
+  version: "1.0.0",
+  description: "A demo mod for the browser preview.",
+  roves: { kind: "mod", game: { name: "demo-game", version: "^1.0.0" } },
+});
+
+// Only the demo add-on folder survives a reload; every other setting stays in memory.
+const addonDirKey = "packmaster-preview-addon-dir";
+
+function readStoredAddonDir(): string | null {
+  try {
+    return localStorage.getItem(addonDirKey) === demoAddon ? demoAddon : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberAddonDir(dir: unknown) {
+  try {
+    if (dir === demoAddon) localStorage.setItem(addonDirKey, demoAddon);
+    else localStorage.removeItem(addonDirKey);
+  } catch {
+    // Storage unavailable (private mode): the folder is simply not remembered.
+  }
+}
+
+/** `plugin:path|join` for the preview's POSIX-style fake paths. */
+function joinPaths(paths: unknown): string {
+  const parts = Array.isArray(paths) ? paths.filter((part) => typeof part === "string") : [];
+  return parts.join("/").replace(/\/+/g, "/");
+}
 
 export function installBrowserPreview() {
-  let settings: unknown;
+  const storedAddonDir = readStoredAddonDir();
+  // loadSettings merges this with the defaults.
+  let settings: unknown = storedAddonDir ? { addonDir: storedAddonDir } : undefined;
 
   mockIPC(
     (command, args) => {
@@ -20,16 +58,29 @@ export function installBrowserPreview() {
           return [settings, settings !== undefined];
         case "plugin:store|set":
           settings = payload?.value;
+          rememberAddonDir((settings as { addonDir?: unknown } | undefined)?.addonDir);
           return;
         case "plugin:store|save":
         case "mod_dev_stop":
           return;
-        case "plugin:dialog|open":
-          return (payload?.options as { directory?: boolean } | undefined)?.directory
-            ? demoSource
-            : null;
+        case "plugin:dialog|open": {
+          const options = payload?.options as { directory?: boolean; title?: string } | undefined;
+          if (!options?.directory) return null;
+          // Only the "Open an add-on" chooser gets the demo add-on; the Game chooser and
+          // every other folder field keep the demo build folder.
+          return options.title === i18n.t("mods.open.browseTitle") ? demoAddon : demoSource;
+        }
+        case "plugin:path|join":
+          return joinPaths(payload?.paths);
         case "plugin:fs|exists":
-          return payload?.path === `${demoSource}/index.html`;
+          return (
+            payload?.path === `${demoSource}/index.html` || payload?.path === demoAddonManifest
+          );
+        case "plugin:fs|read_text_file":
+          if (payload?.path === demoAddonManifest) {
+            return Array.from(new TextEncoder().encode(demoAddonPackage));
+          }
+          throw new Error(`No such file in the browser preview: ${String(payload?.path)}`);
         case "check_shell_availability":
           return platforms.map((platform) => [platform, true]);
         case "check_installer_availability":

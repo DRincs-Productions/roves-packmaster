@@ -267,7 +267,6 @@
 		"open": {
 			"title": "打开扩展",
 			"description": "模组或 DLC 的项目文件夹，包含其 package.json。",
-			"browse": "打开扩展文件夹…",
 			"browseTitle": "选择扩展文件夹",
 			"noPackageJson": "{{dir}} 中没有 package.json。",
 			"coverAlt": "封面图片",

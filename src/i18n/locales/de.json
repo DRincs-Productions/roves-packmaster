@@ -267,7 +267,6 @@
 		"open": {
 			"title": "Erweiterung öffnen",
 			"description": "Ein Mod- oder DLC-Projektordner, mit seiner package.json.",
-			"browse": "Erweiterungsordner öffnen…",
 			"browseTitle": "Erweiterungsordner auswählen",
 			"noPackageJson": "{{dir}} enthält keine package.json.",
 			"coverAlt": "Titelbild",

@@ -267,7 +267,6 @@
 		"open": {
 			"title": "Open an add-on",
 			"description": "A mod or DLC project folder, with its package.json.",
-			"browse": "Open add-on folder…",
 			"browseTitle": "Choose an add-on folder",
 			"noPackageJson": "{{dir}} has no package.json.",
 			"coverAlt": "Cover image",

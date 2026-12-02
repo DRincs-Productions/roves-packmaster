@@ -267,7 +267,6 @@
 		"open": {
 			"title": "アドオンを開く",
 			"description": "package.json がある Mod または DLC のプロジェクトフォルダー。",
-			"browse": "アドオンのフォルダーを開く…",
 			"browseTitle": "アドオンのフォルダーを選択",
 			"noPackageJson": "{{dir}} に package.json がありません。",
 			"coverAlt": "カバー画像",

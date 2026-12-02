@@ -1,6 +1,5 @@
-import { CheckCircle, FolderOpen, Play, Stop, WarningCircle } from "@phosphor-icons/react";
+import { ArrowRight, CheckCircle, Play, Stop, WarningCircle } from "@phosphor-icons/react";
 import { listen } from "@tauri-apps/api/event";
-import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PathField } from "@/components/mods/path-field";
@@ -21,6 +20,7 @@ import {
   startAddonDev,
   stopAddonDev,
 } from "@/lib/mods";
+import { useSettings } from "@/lib/settings-context";
 
 interface OpenAddonCardProps {
   /** A folder to open (set by the create card); `null` leaves the card as it is. */
@@ -32,6 +32,10 @@ type Action = "open" | "check" | "pack" | "dev";
 /** Shows an add-on folder's package.json and runs `roves mod check`, `pack` and `dev` on it. */
 export function OpenAddonCard({ requestedDir }: OpenAddonCardProps) {
   const { t } = useTranslation();
+  const { settings, updateSettings } = useSettings();
+  // The folder in the chooser: `null` shows the last one opened (remembered across launches).
+  const [selectedDir, setSelectedDir] = useState<string | null>(null);
+  const shownDir = selectedDir ?? settings.addonDir;
   const [addon, setAddon] = useState<AddonInfo | null>(null);
   const [packagedGame, setPackagedGame] = useState<string | null>(null);
   const [outDir, setOutDir] = useState<string | null>(null);
@@ -42,14 +46,26 @@ export function OpenAddonCard({ requestedDir }: OpenAddonCardProps) {
   const [pack, setPack] = useState<PackAddonResult | null>(null);
   const [devRunning, setDevRunning] = useState(false);
   const coverUrl = useRef<string | null>(null);
+  // Bumped by every open and on unmount: a slower, older read never replaces a newer one.
+  const loadId = useRef(0);
 
   const load = async (dir: string) => {
+    const request = ++loadId.current;
+    const isCurrent = () => request === loadId.current;
     setBusy("open");
     setError(null);
     setCheck(null);
     setPack(null);
     try {
+      if (devRunning) {
+        await stopAddonDev();
+        setDevRunning(false);
+      }
       const info = await readAddon(dir);
+      if (!isCurrent()) {
+        if (info?.coverUrl) URL.revokeObjectURL(info.coverUrl);
+        return;
+      }
       if (!info) {
         setError(t("mods.open.noPackageJson", { dir }));
         return;
@@ -58,16 +74,20 @@ export function OpenAddonCard({ requestedDir }: OpenAddonCardProps) {
       coverUrl.current = info.coverUrl;
       setAddon(info);
       setOutDir(dir);
+      updateSettings({ addonDir: dir });
     } catch (e) {
-      setError(errorText(e));
+      if (isCurrent()) setError(errorText(e));
     } finally {
-      setBusy(null);
+      if (isCurrent()) setBusy(null);
     }
   };
 
+  // A project just created by the create card opens at once.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new request reloads
   useEffect(() => {
-    if (requestedDir) load(requestedDir);
+    if (!requestedDir) return;
+    setSelectedDir(requestedDir);
+    load(requestedDir);
   }, [requestedDir]);
 
   // "Try in game": the game ends by itself (closed, or failed), and is stopped when the user
@@ -79,24 +99,19 @@ export function OpenAddonCard({ requestedDir }: OpenAddonCardProps) {
     });
     return () => {
       unlisten.then((stop) => stop());
+      loadId.current++;
       stopAddonDev();
       if (coverUrl.current) URL.revokeObjectURL(coverUrl.current);
     };
   }, []);
 
-  const handleBrowse = async () => {
-    const dir = await open({
-      directory: true,
-      multiple: false,
-      title: t("mods.open.browseTitle"),
-    });
-    if (typeof dir === "string") {
-      if (devRunning) {
-        await stopAddonDev();
-        setDevRunning(false);
-      }
-      load(dir);
-    }
+  const handleSelect = (dir: string | null) => {
+    setSelectedDir(dir);
+    setError(null);
+  };
+
+  const handleContinue = () => {
+    if (shownDir) load(shownDir);
   };
 
   const run = async (action: Action, task: () => Promise<void>) => {
@@ -144,9 +159,23 @@ export function OpenAddonCard({ requestedDir }: OpenAddonCardProps) {
         <CardDescription>{t("mods.open.description")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <Button type="button" variant="outline" className="self-start" onClick={handleBrowse}>
-          <FolderOpen />
-          {t("mods.open.browse")}
+        <PathField
+          id="addon-dir"
+          label={t("mods.open.browseTitle")}
+          value={shownDir}
+          placeholder={t("mods.noFolder")}
+          onChange={handleSelect}
+          disabled={busy === "open"}
+        />
+        <Button
+          type="button"
+          className="self-start"
+          disabled={!shownDir || busy !== null}
+          aria-busy={busy === "open"}
+          onClick={handleContinue}
+        >
+          {busy === "open" ? t("source.analyzing") : t("common.continue")}
+          <ArrowRight aria-hidden="true" />
         </Button>
 
         {addon && (
