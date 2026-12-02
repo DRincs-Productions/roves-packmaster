@@ -8,8 +8,8 @@
 		"start": "Démarrer"
 	},
 	"source": {
-		"title": "Où se trouve votre jeu compilé ?",
-		"description": "Indiquez à Packmaster le dossier déjà généré par votre bundler, pas votre code source. Si votre jeu a été compilé avec Vite.js, il s'agit du dossier {{dist}} créé par Vite lors de l'exécution de {{command}} (généralement juste à côté de votre {{packageJson}}).",
+		"title": "Où se trouve votre jeu ?",
+		"description": "Indiquez à Packmaster le dossier généré par votre bundler, pas votre code source. Si vous utilisez Vite.js, il s'agit du dossier {{dist}} créé par Vite lors de l'exécution de {{command}} (généralement juste à côté de votre {{packageJson}}).",
 		"pathLabel": "Dossier de sortie de la compilation",
 		"pathPlaceholder": "Aucun dossier sélectionné pour l'instant",
 		"browseDialogTitle": "Sélectionnez le dossier de sortie de la compilation de votre jeu",

@@ -8,8 +8,8 @@
 		"start": "Start"
 	},
 	"source": {
-		"title": "Where's your built game?",
-		"description": "Point Packmaster at the folder your bundler already built — the output of your own build step, not your source code. If your game was built with Vite.js, that's the {{dist}} folder Vite creates when you run {{command}} (usually right next to your {{packageJson}}).",
+		"title": "Where is your game?",
+		"description": "Point Packmaster at the folder your bundler produces — the output of your build step, not your source code. If you use Vite.js, that's the {{dist}} folder Vite creates when you run {{command}} (usually right next to your {{packageJson}}).",
 		"pathLabel": "Build output folder",
 		"pathPlaceholder": "No folder selected yet",
 		"browseDialogTitle": "Select your game's build output folder",

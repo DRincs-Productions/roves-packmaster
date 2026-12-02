@@ -8,8 +8,8 @@
 		"start": "Starten"
 	},
 	"source": {
-		"title": "Wo befindet sich dein gebautes Spiel?",
-		"description": "Zeige Packmaster den Ordner, den dein Bundler bereits erstellt hat — nicht deinen Quellcode. Wurde dein Spiel mit Vite.js gebaut, ist das der {{dist}}-Ordner, den Vite beim Ausführen von {{command}} erstellt (meist direkt neben deiner {{packageJson}}).",
+		"title": "Wo befindet sich dein Spiel?",
+		"description": "Zeige Packmaster den Ordner, den dein Bundler erzeugt — nicht deinen Quellcode. Wenn du Vite.js verwendest, ist das der {{dist}}-Ordner, den Vite beim Ausführen von {{command}} erstellt (meist direkt neben deiner {{packageJson}}).",
 		"pathLabel": "Build-Ausgabeordner",
 		"pathPlaceholder": "Noch kein Ordner ausgewählt",
 		"browseDialogTitle": "Build-Ausgabeordner deines Spiels auswählen",

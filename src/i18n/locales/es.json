@@ -8,8 +8,8 @@
 		"start": "Iniciar"
 	},
 	"source": {
-		"title": "¿Dónde está tu juego compilado?",
-		"description": "Indica a Packmaster la carpeta que tu bundler ya generó, no tu código fuente. Si tu juego se compiló con Vite.js, es la carpeta {{dist}} que Vite crea al ejecutar {{command}} (normalmente junto a tu {{packageJson}}).",
+		"title": "¿Dónde está tu juego?",
+		"description": "Indica a Packmaster la carpeta que genera tu bundler, no tu código fuente. Si usas Vite.js, es la carpeta {{dist}} que Vite crea al ejecutar {{command}} (normalmente junto a tu {{packageJson}}).",
 		"pathLabel": "Carpeta de salida de la compilación",
 		"pathPlaceholder": "Aún no se ha seleccionado ninguna carpeta",
 		"browseDialogTitle": "Selecciona la carpeta de salida de la compilación de tu juego",

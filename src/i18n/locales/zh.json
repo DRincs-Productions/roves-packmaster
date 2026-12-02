@@ -8,8 +8,8 @@
 		"start": "开始"
 	},
 	"source": {
-		"title": "你构建好的游戏在哪里？",
-		"description": "请指向你的打包工具已经生成的输出文件夹，而不是源代码文件夹。如果你的游戏是用 Vite.js 构建的，运行 {{command}} 后 Vite 生成的就是 {{dist}} 文件夹（通常紧邻你的 {{packageJson}}）。",
+		"title": "你的游戏在哪里？",
+		"description": "请指向你的打包工具生成的输出文件夹，而不是源代码文件夹。如果你使用 Vite.js，那就是运行 {{command}} 后 Vite 生成的 {{dist}} 文件夹（通常紧邻你的 {{packageJson}}）。",
 		"pathLabel": "构建输出文件夹",
 		"pathPlaceholder": "尚未选择文件夹",
 		"browseDialogTitle": "选择你游戏的构建输出文件夹",

@@ -8,14 +8,14 @@
 		"start": "Avvia"
 	},
 	"source": {
-		"title": "Dove si trova il tuo gioco compilato?",
-		"description": "Indica a Packmaster la cartella già generata dal tuo bundler — l'output della tua build, non il codice sorgente. Se il tuo gioco è stato compilato con Vite.js, è la cartella {{dist}} creata da Vite quando esegui {{command}} (di solito accanto al tuo {{packageJson}}).",
+		"title": "Dove si trova il tuo gioco?",
+		"description": "Indica a Packmaster la cartella generata dal tuo bundler — l'output della tua build, non il codice sorgente. Se usi Vite.js, è la cartella {{dist}} creata da Vite quando esegui {{command}} (di solito accanto al tuo {{packageJson}}).",
 		"pathLabel": "Cartella di output della build",
 		"pathPlaceholder": "Nessuna cartella selezionata",
 		"browseDialogTitle": "Seleziona la cartella di output del tuo gioco",
 		"errorTitle": "Questa non sembra una cartella di output valida",
 		"errorDescription": "Packmaster non ha trovato un file {{indexHtml}} in questa cartella. Verifica di aver selezionato l'output della build (es. {{dist}}), non la cartella sorgente del progetto.",
-		"errorLooksLikeSource": "Questa cartella contiene ancora un {{packageJson}} — significa che è la cartella sorgente del progetto, non il suo output compilato. Esegui prima la build (es. {{command}}), poi seleziona la cartella {{dist}} che genera.",
+		"errorLooksLikeSource": "Questa cartella contiene ancora un {{packageJson}} — significa che è la cartella sorgente del progetto, non la sua cartella di output della build. Esegui prima la build (es. {{command}}), poi seleziona la cartella {{dist}} che genera.",
 		"analyzing": "Controllo della cartella in corso…"
 	},
 	"configure": {
