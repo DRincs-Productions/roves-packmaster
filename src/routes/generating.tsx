@@ -124,50 +124,59 @@ function GeneratingView() {
   };
 
   return (
-    <section
-      className="my-auto flex w-full max-w-xl flex-col items-center rounded-xl border border-border bg-card p-6 text-center sm:p-10"
-      aria-live="polite"
-    >
-      {status === "running" && (
-        <div className="flex w-full flex-col gap-4">
-          <h1 className="page-title">{t("generating.title")}</h1>
-          <Progress value={progress} />
-          {phaseText && <p className="text-sm text-muted-foreground">{phaseText}</p>}
-        </div>
-      )}
+    <section className="hero-frame my-auto w-full max-w-xl" aria-live="polite">
+      <div className="hero-frame-panel">
+        <div className="flex flex-col items-center p-6 text-center sm:p-10">
+          {status === "running" && (
+            <div className="flex w-full flex-col gap-4">
+              <h1 className="page-title">{t("generating.title")}</h1>
+              <Progress value={progress} />
+              {phaseText && <p className="text-sm text-muted-foreground">{phaseText}</p>}
+            </div>
+          )}
 
-      {status === "done" && (
-        <div className="flex flex-col items-center gap-3">
-          <span ref={successIcon}>
-            <CheckCircle className="size-12 text-success" weight="fill" aria-hidden="true" />
-          </span>
-          <h1 className="page-title">{t("generating.doneTitle")}</h1>
-          <p className="text-muted-foreground max-w-sm text-sm">
-            {t("generating.doneDescription", { folder: "release" })}
-          </p>
-          <div className="mt-2 flex flex-wrap justify-center gap-3">
-            <Button type="button" variant="outline" onClick={() => navigate({ to: "/configure" })}>
-              {t("generating.startOver")}
-            </Button>
-            <Button type="button" onClick={handleOpenFolder}>
-              {t("generating.openFolder")}
-            </Button>
-          </div>
-        </div>
-      )}
+          {status === "done" && (
+            <div className="flex flex-col items-center gap-3">
+              <span ref={successIcon}>
+                <CheckCircle className="size-12 text-success" weight="fill" aria-hidden="true" />
+              </span>
+              <h1 className="page-title">{t("generating.doneTitle")}</h1>
+              <p className="text-muted-foreground max-w-sm text-sm">
+                {t("generating.doneDescription", { folder: "release" })}
+              </p>
+              <div className="mt-2 flex flex-wrap justify-center gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate({ to: "/configure" })}
+                >
+                  {t("generating.startOver")}
+                </Button>
+                <Button type="button" onClick={handleOpenFolder}>
+                  {t("generating.openFolder")}
+                </Button>
+              </div>
+            </div>
+          )}
 
-      {status === "error" && (
-        <div className="flex flex-col items-center gap-3">
-          <WarningCircle className="text-destructive size-10" weight="fill" />
-          <h1 className="page-title">{t("generating.errorTitle")}</h1>
-          <p className="text-muted-foreground max-w-sm text-sm">
-            {errorMessage ?? t("generating.errorGeneric")}
-          </p>
-          <Button type="button" variant="outline" onClick={() => navigate({ to: "/configure" })}>
-            {t("generating.startOver")}
-          </Button>
+          {status === "error" && (
+            <div className="flex flex-col items-center gap-3">
+              <WarningCircle className="text-destructive size-10" weight="fill" />
+              <h1 className="page-title">{t("generating.errorTitle")}</h1>
+              <p className="text-muted-foreground max-w-sm text-sm">
+                {errorMessage ?? t("generating.errorGeneric")}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => navigate({ to: "/configure" })}
+              >
+                {t("generating.startOver")}
+              </Button>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </section>
   );
 }

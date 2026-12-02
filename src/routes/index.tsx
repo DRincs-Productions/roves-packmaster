@@ -72,8 +72,8 @@ function SourceView() {
   };
 
   return (
-    <section className="source-hero my-auto w-full max-w-5xl">
-      <div className="source-hero-panel grid md:grid-cols-[1.12fr_0.88fr]">
+    <section className="hero-frame my-auto w-full max-w-5xl">
+      <div className="hero-frame-panel grid md:grid-cols-[1.12fr_0.88fr]">
         <div className="flex min-w-0 flex-col justify-center gap-6 p-5 sm:p-8 lg:p-11">
           <div className="space-y-3">
             <h1 className="page-title">{t("source.title")}</h1>

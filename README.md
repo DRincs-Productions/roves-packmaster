@@ -157,9 +157,11 @@ light one; the choice is saved in local storage (desktop app and browser preview
 applied before the first paint — see `src/lib/theme.ts`. Both themes share an angular
 geometry: small, explicit radius tokens (2–6 px) on buttons, inputs, cards and tabs, near-square
 switches and progress bars, and a twin diamond outline behind the mascot. The Game source
-panel, the header's Game/Mods switch and the language selector share one chamfered silhouette
-(large top-left/bottom-right cuts, small opposite ones) with a vivid red-to-orange edge, a warm
-molded surface and, on the panel, a thin inner contour. It is drawn by decorative CSS layers
+panel, the release generation panel (progress, success and error alike), the header's
+Game/Mods switch and the language selector share one chamfered silhouette (large
+top-left/bottom-right cuts, small opposite ones) with a vivid red-to-orange edge, a warm
+molded surface and, on the two panels (`.hero-frame`/`.hero-frame-panel`), a thin inner
+contour. It is drawn by decorative CSS layers
 behind the real controls, never by clipping them, so focus rings, hover/selected states and
 the language list behave as usual — all in `src/index.css` (`--frame-*` theme tokens).
 

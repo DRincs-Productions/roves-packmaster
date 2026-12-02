@@ -36,7 +36,7 @@
   --art-mid: #2e201b;
   --art-edge: #231915;
   --art-shadow: #120b09b3;
-  /* Chamfered frames (source hero, header Game/Mods switch, language trigger). */
+  /* Chamfered frames (hero panels, header Game/Mods switch, language trigger). */
   --frame-edge: #ff3d2e;
   --frame-edge-alt: #ff8a2a;
   --frame-detail: #ffa36e5c;
@@ -137,7 +137,7 @@ body {
   text-wrap: balance;
 }
 
-/* Chamfered silhouette shared by the source hero, the header controls, buttons and fields:
+/* Chamfered silhouette shared by the hero panels, the header controls, buttons and fields:
    horizontal and vertical edges, a large 45deg cut at the top-left and bottom-right corners
    (--c) and a small one at the other two (--s, 0 on buttons and fields). On elements that can
    hold children it is only ever drawn by decorative pseudo-element layers behind the real
@@ -148,8 +148,8 @@ body {
    surface layer inset by the edge width. A 45deg cut moved inward by d keeps the same stroke
    width along the diagonal when its leg shrinks by d * (2 - sqrt 2) ~= 0.586d, hence the
    0.586 factors below (and + 0.586d when it moves outward, for the focus ring). */
-.source-hero::before,
-.source-hero::after,
+.hero-frame::before,
+.hero-frame::after,
 .cut-frame::before,
 .cut-frame::after {
   content: "";
@@ -158,8 +158,8 @@ body {
   pointer-events: none;
 }
 
-.source-hero::before,
-.source-hero::after,
+.hero-frame::before,
+.hero-frame::after,
 .cut-frame::before,
 .cut-frame::after,
 .cut-field {
@@ -175,12 +175,13 @@ body {
   );
 }
 
-/* Source hero. The large cut grows from 28px (phones) to 52px (>=1160px wide). Content keeps
-   the plain p-5/p-8/p-11 padding (index.tsx): its corner sits further in along the diagonal
-   than the cut plus the inner detail line plus a 3px focus ring at every breakpoint, and on
-   phones the top-left cut falls on the art banner, the bottom-right one beside the left-aligned
-   Continue button. */
-.source-hero {
+/* Hero frame: the Game source panel (index.tsx) and the release generation panel
+   (generating.tsx). The large cut grows from 28px (phones) to 52px (>=1160px wide). Content
+   keeps its plain padding (p-5/p-8/p-11 on the source screen, p-6/p-10 on the generation one):
+   its corner sits further in along the diagonal than the cut plus the inner detail line plus a
+   3px focus ring at every breakpoint, and on phones the source screen's top-left cut falls on
+   the art banner, the bottom-right one beside the left-aligned Continue button. */
+.hero-frame {
   --hero-cut: clamp(1.75rem, 4.5vw, 3.25rem);
   --hero-cut-sm: 0.75rem;
   --hero-edge-w: 2px;
@@ -190,7 +191,7 @@ body {
   filter: drop-shadow(0 18px 28px var(--art-shadow));
 }
 
-.source-hero::before {
+.hero-frame::before {
   --c: var(--hero-cut);
   --s: var(--hero-cut-sm);
   inset: 0;
@@ -203,7 +204,7 @@ body {
 }
 
 /* Molded surface: a warm top-lit gradient with a faint orange sheen along the top edge. */
-.source-hero::after {
+.hero-frame::after {
   --c: calc(var(--hero-cut) - 0.586 * var(--hero-edge-w));
   --s: calc(var(--hero-cut-sm) - 0.586 * var(--hero-edge-w));
   inset: var(--hero-edge-w);
@@ -218,7 +219,7 @@ body {
 
 /* The panel holds the content inside the edge stroke, so the art banner below meets the
    surface layer exactly. */
-.source-hero-panel {
+.hero-frame-panel {
   position: relative;
   padding: var(--hero-edge-w);
 }
@@ -226,7 +227,7 @@ body {
 /* Thin secondary contour 7px inside the edge: one 1px ring (outer outline, then the inner one,
    joined by a zero-width seam and cut out with evenodd). Drawn above the art banner, but it
    stays in the padding gutter and ignores the pointer. */
-.source-hero-panel::after {
+.hero-frame-panel::after {
   --c: calc(var(--hero-cut) - 0.586 * var(--hero-detail-inset));
   --s: calc(var(--hero-cut-sm) - 0.586 * var(--hero-detail-inset));
   --ci: calc(var(--c) - 0.586px);
