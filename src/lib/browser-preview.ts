@@ -2,7 +2,8 @@ import { mockIPC } from "@tauri-apps/api/mocks";
 import i18n from "@/i18n";
 import { version } from "../../package.json";
 
-const demoSource = "/preview/demo-game/dist";
+const demoGame = "/preview/demo-game";
+const demoSource = `${demoGame}/dist`;
 const demoAddon = "/preview/demo-addon";
 const demoAddonManifest = `${demoAddon}/package.json`;
 const demoAddonPackage = JSON.stringify({
@@ -66,9 +67,13 @@ export function installBrowserPreview() {
         case "plugin:dialog|open": {
           const options = payload?.options as { directory?: boolean; title?: string } | undefined;
           if (!options?.directory) return null;
-          // Only the "Open an add-on" chooser gets the demo add-on; the Game chooser and
-          // every other folder field keep the demo build folder.
-          return options.title === i18n.t("mods.open.browseTitle") ? demoAddon : demoSource;
+          // The "Open an add-on" chooser gets the demo add-on. The "Game folder" fields on
+          // Mods & DLC (create a mod or DLC, check and try an add-on) share one label and get
+          // the demo game root: a packaged game for a mod, the source project for a DLC. The
+          // Game screen's source and every other folder field keep the demo build folder.
+          if (options.title === i18n.t("mods.open.browseTitle")) return demoAddon;
+          if (options.title === i18n.t("mods.gameFolderLabel")) return demoGame;
+          return demoSource;
         }
         case "plugin:path|join":
           return joinPaths(payload?.paths);

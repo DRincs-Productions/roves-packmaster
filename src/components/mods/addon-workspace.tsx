@@ -150,7 +150,7 @@ export function AddonWorkspace({ addon, onBack }: AddonWorkspaceProps) {
           <CardContent className="flex flex-col gap-4">
             <PathField
               id="addon-packaged-game"
-              label={t("mods.open.packagedGameLabel")}
+              label={t("mods.gameFolderLabel")}
               hint={t("mods.open.packagedGameHint")}
               value={packagedGame}
               placeholder={t("mods.noFolder")}

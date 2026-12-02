@@ -113,9 +113,7 @@ export function CreateAddonCard({ onOpen }: CreateAddonCardProps) {
         </div>
         <PathField
           id="addon-game"
-          label={
-            kind === "mod" ? t("mods.create.gamePackageLabel") : t("mods.create.gameProjectLabel")
-          }
+          label={t("mods.gameFolderLabel")}
           hint={
             kind === "mod" ? t("mods.create.gamePackageHint") : t("mods.create.gameProjectHint")
           }
