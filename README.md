@@ -168,6 +168,14 @@ It is drawn by decorative CSS layers
 behind the real controls, never by clipping them, so focus rings, hover/selected states and
 the language list behave as usual — all in `src/index.css` (`--frame-*` theme tokens).
 
+Screen changes use TanStack Router's `defaultViewTransition` (`src/main.tsx`): only the main
+view (`packmaster-screen`) is captured, so the header stays live, and the new screen fades in
+rising 4px in 160ms while the pointer passes through the overlay. Webviews without view
+transitions navigate as usual and fade the newly mounted screen; the "Mods & DLC"
+chooser/workspace swap uses the same enter. With reduced motion there is no animation. To
+verify: switch Game/Mods in `bun run dev` (Chromium shows the view transition, the DevTools
+Animations panel can slow it down) and again with "Emulate CSS prefers-reduced-motion: reduce".
+
 ## Development
 
 The interface uses the Roves mascot and a warm, dark palette across packaging and mod tools.

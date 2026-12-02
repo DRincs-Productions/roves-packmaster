@@ -13,7 +13,15 @@ if (import.meta.env.DEV && !isTauri()) {
   installBrowserPreview();
 }
 
-const router = createRouter({ routeTree });
+// Screen changes run inside a view transition when the webview has one (src/index.css limits
+// it to the `packmaster-screen` main view); same-path navigations skip it. Without the API the
+// router navigates as usual.
+const router = createRouter({
+  routeTree,
+  defaultViewTransition: {
+    types: ({ pathChanged }) => (pathChanged ? ["packmaster-screen"] : false),
+  },
+});
 
 declare module "@tanstack/react-router" {
   interface Register {

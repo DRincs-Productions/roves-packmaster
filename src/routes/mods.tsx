@@ -35,6 +35,10 @@ function ModsView() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const continueRef = useRef<HTMLButtonElement>(null);
   const returning = useRef(false);
+  // Set by the first chooser/workspace swap: the route's own entry is animated by the router's
+  // screen transition, only later swaps get the in-route enter (.screen-enter, src/index.css).
+  const [swapped, setSwapped] = useState(false);
+  const enterClass = swapped ? " screen-enter" : "";
 
   const releaseCover = () => releaseUrl(coverUrl);
 
@@ -75,6 +79,7 @@ function ModsView() {
       coverUrl.current = info.coverUrl;
       updateSettings({ addonDir: dir });
       setAddon(info);
+      setSwapped(true);
     } catch (e) {
       if (isCurrent()) setOpenError(errorText(e));
     } finally {
@@ -100,19 +105,20 @@ function ModsView() {
   const handleBack = () => {
     returning.current = true;
     setAddon(null);
+    setSwapped(true);
     releaseCover();
   };
 
   if (addon) {
     return (
-      <div className="flex w-full max-w-5xl flex-col">
+      <div key="workspace" className={`flex w-full max-w-5xl flex-col${enterClass}`}>
         <AddonWorkspace addon={addon} onBack={handleBack} />
       </div>
     );
   }
 
   return (
-    <div className="flex w-full max-w-5xl flex-col gap-7">
+    <div key="chooser" className={`flex w-full max-w-5xl flex-col gap-7${enterClass}`}>
       <div className="space-y-3">
         <h1 ref={headingRef} tabIndex={-1} className="page-title outline-none">
           {t("mods.title")}

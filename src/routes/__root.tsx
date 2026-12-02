@@ -26,7 +26,7 @@ function RootLayout() {
           </div>
         </div>
       </div>
-      <main className="flex flex-1 flex-col items-center px-4 py-7 sm:px-7 sm:py-10">
+      <main className="screen-view flex flex-1 flex-col items-center px-4 py-7 sm:px-7 sm:py-10">
         <Outlet />
       </main>
     </div>

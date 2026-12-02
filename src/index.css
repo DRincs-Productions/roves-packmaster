@@ -597,3 +597,66 @@ body {
 .cut-tab[data-active] svg {
   color: var(--primary);
 }
+
+/* Screen transitions. The router (src/main.tsx, defaultViewTransition) wraps navigations in a
+   view transition; only the main view is captured (the root snapshot is suppressed, so the
+   header stays live), the old screen fades out and the new one fades in rising 4px. The
+   overlay ignores the pointer, so clicks reach the live page during the 160ms. Webviews
+   without view transitions fade the newly mounted route root instead; "Mods & DLC" uses the
+   same enter for its chooser/workspace swap (.screen-enter, src/routes/mods.tsx). Reduced
+   motion turns all of it off. */
+@keyframes screen-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+:root {
+  view-transition-name: none;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+.screen-view {
+  view-transition-name: packmaster-screen;
+}
+
+::view-transition-group(packmaster-screen) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(packmaster-screen) {
+    animation: screen-out 120ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  ::view-transition-new(packmaster-screen) {
+    animation: screen-in 160ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .screen-enter {
+    animation: screen-in 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  @supports not (view-transition-name: none) {
+    .screen-view > * {
+      animation: screen-in 160ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(packmaster-screen),
+  ::view-transition-new(packmaster-screen) {
+    animation: none;
+  }
+}
