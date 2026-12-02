@@ -3,6 +3,7 @@ import { BrandHeader } from "@/components/brand/brand-header";
 import { InfoPopover } from "@/components/brand/info-popover";
 import { LanguageSwitcher } from "@/components/brand/language-switcher";
 import { ScreenSwitch } from "@/components/brand/screen-switch";
+import { ThemeToggle } from "@/components/brand/theme-toggle";
 
 export const Route = createRootRoute({
   component: RootLayout,
@@ -20,6 +21,7 @@ function RootLayout() {
           <ScreenSwitch />
           <div className="flex items-center gap-2">
             <InfoPopover />
+            <ThemeToggle />
             <LanguageSwitcher />
           </div>
         </div>

@@ -210,6 +210,10 @@
 		"android": "Android",
 		"ios": "iOS"
 	},
+	"theme": {
+		"switchToLight": "Zum hellen Design wechseln",
+		"switchToDark": "Zum dunklen Design wechseln"
+	},
 	"info": {
 		"trigger": "Über Roves Packmaster",
 		"description": "Roves ist eine webbasierte Spiele-Engine, die dein Spiel als echte Desktop-App statt als Browser-Tab bereitstellt. Packmaster ist das Werkzeug, das es für dich verpackt.",

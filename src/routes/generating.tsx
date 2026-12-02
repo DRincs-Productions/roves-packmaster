@@ -139,7 +139,7 @@ function GeneratingView() {
       {status === "done" && (
         <div className="flex flex-col items-center gap-3">
           <span ref={successIcon}>
-            <CheckCircle className="size-12 text-[#a2d8af]" weight="fill" aria-hidden="true" />
+            <CheckCircle className="size-12 text-success" weight="fill" aria-hidden="true" />
           </span>
           <h1 className="page-title">{t("generating.doneTitle")}</h1>
           <p className="text-muted-foreground max-w-sm text-sm">

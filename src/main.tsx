@@ -1,3 +1,4 @@
+import "./lib/theme";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { isTauri } from "@tauri-apps/api/core";
 import { StrictMode } from "react";

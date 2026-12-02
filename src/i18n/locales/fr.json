@@ -210,6 +210,10 @@
 		"android": "Android",
 		"ios": "iOS"
 	},
+	"theme": {
+		"switchToLight": "Passer au thème clair",
+		"switchToDark": "Passer au thème sombre"
+	},
 	"info": {
 		"trigger": "À propos de Roves Packmaster",
 		"description": "Roves est un moteur de jeu basé sur le web qui distribue votre jeu comme une véritable application de bureau plutôt qu'un onglet de navigateur. Packmaster est l'outil qui l'empaquette pour vous.",

@@ -1,10 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark" style="color-scheme: dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>roves-packmaster</title>
+    <script>
+      // First-paint copy of src/lib/theme.ts (same storage key); dark is the default.
+      try {
+        if (localStorage.getItem("roves-packmaster:theme") === "light") {
+          document.documentElement.className = "light";
+          document.documentElement.style.colorScheme = "light";
+        }
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

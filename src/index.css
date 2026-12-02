@@ -7,6 +7,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Dark is the default palette; src/lib/theme.ts puts .dark or .light on <html>. */
 :root {
   color-scheme: dark;
   --radius: 0.875rem;
@@ -18,6 +19,7 @@
   --popover-foreground: var(--foreground);
   --primary: #ff685b;
   --primary-foreground: #21100d;
+  --primary-hover: #ff8478;
   --secondary: #362821;
   --secondary-foreground: var(--foreground);
   --muted: #2b211d;
@@ -28,8 +30,38 @@
   --border: #47362e;
   --input: #715548;
   --ring: #ff9a85;
+  --success: #a2d8af;
+  --art-glow: #532822;
+  --art-mid: #2e201b;
+  --art-edge: #231915;
+  --art-shadow: #120b09b3;
   --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
   --font-heading: "Metal Mania", cursive;
+}
+
+/* Warm light palette built on the same tokens; text pairs meet WCAG AA. */
+:root.light {
+  color-scheme: light;
+  --background: #f8f1ea;
+  --foreground: #2b1a14;
+  --card: #fffaf5;
+  --popover: #fffaf5;
+  --primary: #b8382c;
+  --primary-foreground: #fffaf5;
+  --primary-hover: #a02f24;
+  --secondary: #efe2d7;
+  --muted: #f1e6dc;
+  --muted-foreground: #6e5345;
+  --accent: #e8d6c8;
+  --destructive: #b42318;
+  --border: #e2cfc1;
+  --input: #a0806e;
+  --ring: #c4493b;
+  --success: #276b3c;
+  --art-glow: #f2c9b8;
+  --art-mid: #f3e3d8;
+  --art-edge: #efe4da;
+  --art-shadow: #5a2a1f40;
 }
 
 @theme inline {
@@ -41,6 +73,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -51,6 +84,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-success: var(--success);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -88,10 +122,15 @@ body {
 }
 
 .source-art {
-  background: radial-gradient(ellipse at 50% 53%, #532822, #2e201b 61%, #231915);
+  background: radial-gradient(
+    ellipse at 50% 53%,
+    var(--art-glow),
+    var(--art-mid) 61%,
+    var(--art-edge)
+  );
 }
 
 .source-art img {
-  filter: drop-shadow(0 16px 18px #120b09b3);
+  filter: drop-shadow(0 16px 18px var(--art-shadow));
   scale: -1 1;
 }

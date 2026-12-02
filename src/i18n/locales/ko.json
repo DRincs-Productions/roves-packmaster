@@ -210,6 +210,10 @@
 		"android": "Android",
 		"ios": "iOS"
 	},
+	"theme": {
+		"switchToLight": "라이트 테마로 전환",
+		"switchToDark": "다크 테마로 전환"
+	},
 	"info": {
 		"trigger": "Roves Packmaster 정보",
 		"description": "Roves는 게임을 브라우저 탭이 아닌 실제 데스크톱 앱으로 배포하는 웹 기반 게임 엔진입니다. Packmaster는 이를 패키징해 주는 도구입니다.",

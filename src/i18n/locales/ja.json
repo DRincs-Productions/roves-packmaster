@@ -210,6 +210,10 @@
 		"android": "Android",
 		"ios": "iOS"
 	},
+	"theme": {
+		"switchToLight": "ライトテーマに切り替え",
+		"switchToDark": "ダークテーマに切り替え"
+	},
 	"info": {
 		"trigger": "Roves Packmaster について",
 		"description": "Roves は、ゲームをブラウザのタブではなく本物のデスクトップアプリとして配布する、Web ベースのゲームエンジンです。Packmaster はそれをパッケージ化するツールです。",

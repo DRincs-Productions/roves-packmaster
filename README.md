@@ -146,7 +146,9 @@ for the concepts.
 
 Every screen shows the Roves icon and wordmark, and is available in nine languages
 (English, Italian, Chinese, Japanese, Korean, Spanish, French, Russian, German) — see
-`src/i18n/`.
+`src/i18n/`. The header's Sun/Moon button switches between the default dark theme and a warm
+light one; the choice is saved in local storage (desktop app and browser preview alike) and
+applied before the first paint — see `src/lib/theme.ts`.
 
 ## Development
 
