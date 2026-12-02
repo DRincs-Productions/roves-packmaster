@@ -154,7 +154,10 @@ Every screen shows the Roves icon and wordmark, and is available in nine languag
 (English, Italian, Chinese, Japanese, Korean, Spanish, French, Russian, German) — see
 `src/i18n/`. The header's Sun/Moon button switches between the default dark theme and a warm
 light one; the choice is saved in local storage (desktop app and browser preview alike) and
-applied before the first paint — see `src/lib/theme.ts`.
+applied before the first paint — see `src/lib/theme.ts`. Both themes share an angular
+geometry: small, explicit radius tokens (2–6 px) on buttons, inputs, cards and tabs, near-square
+switches and progress bars, and a restrained diamond motif (a red marker on page headings and
+the active header tab, a twin diamond outline behind the mascot) — all in `src/index.css`.
 
 ## Development
 

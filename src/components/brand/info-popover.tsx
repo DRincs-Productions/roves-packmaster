@@ -62,7 +62,7 @@ export function InfoPopover() {
             {updateAvailable && (
               <span
                 aria-hidden="true"
-                className="bg-primary ring-background absolute right-0 bottom-0 size-2 rounded-full ring-2"
+                className="bg-primary ring-background absolute right-0 bottom-0 size-2 rotate-45 ring-2"
               />
             )}
           </Button>

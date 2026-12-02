@@ -10,7 +10,8 @@
 /* Dark is the default palette; src/lib/theme.ts puts .dark or .light on <html>. */
 :root {
   color-scheme: dark;
-  --radius: 0.875rem;
+  /* Angular geometry: small, explicit, never-negative radii (no calc offsets that can go < 0). */
+  --radius: 4px;
   --background: #151110;
   --foreground: #fff3e8;
   --card: #201917;
@@ -85,10 +86,14 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-success: var(--success);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: 5px;
+  --radius-2xl: 6px;
+  --radius-3xl: 6px;
+  --radius-4xl: 6px;
   --font-sans: var(--font-sans);
   --font-heading: var(--font-heading);
 }
@@ -121,13 +126,75 @@ body {
   text-wrap: balance;
 }
 
+/* Diamond motif: a small red rhombus before shared page headings. Decorative only, drawn
+   in the inline flow (no clipping of the heading's text or its focus outline). */
+.page-title::before {
+  content: "";
+  display: inline-block;
+  width: 0.28em;
+  height: 0.28em;
+  margin-right: 0.38em;
+  vertical-align: 0.2em;
+  background: var(--primary);
+  rotate: 45deg;
+}
+
+/* The same diamond marks the active screen in the header's default-variant tabs. It sits in
+   the list's own padding, so it never covers the label or the trigger's focus ring. */
+[data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"]::before {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  translate: -50% 0;
+  rotate: 45deg;
+  background: var(--primary);
+  opacity: 0;
+  transition: opacity 150ms ease;
+  pointer-events: none;
+}
+
+[data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"][data-active]::before {
+  opacity: 1;
+}
+
 .source-art {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   background: radial-gradient(
     ellipse at 50% 53%,
     var(--art-glow),
     var(--art-mid) 61%,
     var(--art-edge)
   );
+}
+
+/* Twin diamond outline behind the mascot: two concentric rotated squares sized from the art
+   panel's height (a square's diagonal is ~1.41x its side, so <=66% stays inside the short
+   mobile banner) and capped for the wide desktop column. */
+.source-art::before,
+.source-art::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 50% auto auto 50%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  rotate: 45deg;
+  pointer-events: none;
+}
+
+.source-art::before {
+  height: min(66%, 15rem);
+  border: 1px solid color-mix(in oklab, var(--primary) 45%, transparent);
+}
+
+.source-art::after {
+  height: min(50%, 11.5rem);
+  border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
 }
 
 .source-art img {
