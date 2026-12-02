@@ -1,4 +1,8 @@
-import { PLATFORM_ICONS, type Platform } from "@/components/platform-toggle";
+import {
+  PLATFORM_ICONS,
+  type Platform,
+  platformToggleClassName,
+} from "@/components/platform-toggle";
 import {
   Combobox,
   ComboboxChip,
@@ -64,13 +68,7 @@ export function InstallerCard({
         aria-pressed={selected}
         disabled={!isAvailable}
         onClick={() => onEnabledChange(!enabled)}
-        className={cn(
-          "flex w-full flex-1 flex-col items-center gap-2 rounded-lg border px-4 py-3 text-sm transition-colors",
-          "disabled:cursor-not-allowed disabled:opacity-50",
-          selected
-            ? "border-primary bg-primary/10 text-primary"
-            : "border-input text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-        )}
+        className={cn("w-full flex-1", platformToggleClassName(selected))}
       >
         <PlatformIcon size={28} weight={selected ? "fill" : "regular"} />
         {title}

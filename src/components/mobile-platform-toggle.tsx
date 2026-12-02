@@ -1,4 +1,5 @@
 import { AndroidLogo, AppleLogo, type Icon } from "@phosphor-icons/react";
+import { platformToggleClassName } from "@/components/platform-toggle";
 import { cn } from "@/lib/utils";
 
 export type MobilePlatform = "android" | "ios";
@@ -39,11 +40,8 @@ export function MobilePlatformToggle({
         // Unlike platform-toggle.tsx's own PlatformToggle (flex-1, sized to share a row of
         // 3), this is normally the only card in its row -- fixed to roughly the same width
         // a Windows/Linux/macOS card ends up at, rather than stretching to fill the row.
-        "flex w-full max-w-[200px] flex-col items-center gap-2 rounded-lg border px-4 py-3 text-sm transition-colors",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        selected
-          ? "border-primary bg-primary/10 text-primary"
-          : "border-input text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+        "w-full max-w-[200px]",
+        platformToggleClassName(selected),
       )}
     >
       <PlatformIcon size={28} weight={selected ? "fill" : "regular"} />

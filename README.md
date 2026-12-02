@@ -161,7 +161,10 @@ panel, the release generation panel (progress, success and error alike), the hea
 Game/Mods switch and the language selector share one chamfered silhouette (large
 top-left/bottom-right cuts, small opposite ones) with a vivid red-to-orange edge, a warm
 molded surface and, on the two panels (`.hero-frame`/`.hero-frame-panel`), a thin inner
-contour. It is drawn by decorative CSS layers
+contour. The portable, installer and mobile platform selector cards reuse it as one shared
+variant (`.cut-platform`, applied by `platformToggleClassName` in `platform-toggle.tsx`): vivid
+edge when selected, muted when not, a hatched surface when disabled, a chamfered focus ring.
+It is drawn by decorative CSS layers
 behind the real controls, never by clipping them, so focus rings, hover/selected states and
 the language list behave as usual — all in `src/index.css` (`--frame-*` theme tokens).
 

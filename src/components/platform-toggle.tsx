@@ -11,6 +11,18 @@ export const PLATFORM_ICONS: Record<Platform, Icon> = {
   macos: AppleLogo,
 };
 
+/** Shared look of every platform selector card (portable, installer and mobile toggles): the
+ * chamfered `.cut-frame.cut-platform` variant from index.css draws the edge and surface (vivid
+ * edge when pressed, muted when not, hatched when disabled, ring-coloured on keyboard focus),
+ * so the button itself carries no border or background. Callers add their own sizing. */
+export function platformToggleClassName(selected: boolean) {
+  return cn(
+    "cut-frame cut-platform flex flex-col items-center gap-2 px-4 py-3 text-sm outline-none transition-colors",
+    "disabled:cursor-not-allowed disabled:opacity-50",
+    selected ? "text-primary" : "text-muted-foreground hover:text-accent-foreground",
+  );
+}
+
 interface PlatformToggleProps {
   platform: Platform;
   label: string;
@@ -35,13 +47,7 @@ export function PlatformToggle({
       aria-pressed={selected}
       disabled={disabled}
       onClick={() => onSelectedChange(!selected)}
-      className={cn(
-        "flex flex-1 flex-col items-center gap-2 rounded-lg border px-4 py-3 text-sm transition-colors",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        selected
-          ? "border-primary bg-primary/10 text-primary"
-          : "border-input text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-      )}
+      className={cn("flex-1", platformToggleClassName(selected))}
     >
       <PlatformIcon size={28} weight={selected ? "fill" : "regular"} />
       {label}

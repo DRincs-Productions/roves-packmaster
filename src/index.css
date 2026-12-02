@@ -434,6 +434,43 @@ body {
       color-mix(in oklab, var(--muted) 45%, transparent) 4px 8px
     );
   }
+
+  /* Platform selector cards (platform-toggle.tsx, installer-card.tsx, mobile-platform-toggle.tsx,
+     via platformToggleClassName): a muted warm edge when off, the vivid red/orange edge on a
+     tinted surface when pressed, a neutral edge and hatched surface when disabled. The doubled
+     selectors outrank the generic `.cut-frame` hover tint above. */
+  .cut-frame.cut-platform {
+    --cut: 10px;
+    --cut-sm: 3px;
+    --cut-edge-w: 1px;
+    --cut-edge-fill: color-mix(in oklab, var(--frame-edge) 28%, var(--input));
+  }
+
+  .cut-frame.cut-platform:hover {
+    --cut-edge-fill: color-mix(in oklab, var(--frame-edge) 55%, var(--input));
+  }
+
+  .cut-frame.cut-platform[aria-pressed="true"],
+  .cut-frame.cut-platform[aria-pressed="true"]:hover {
+    --cut-edge-w: 2px;
+    --cut-edge-fill: linear-gradient(100deg, var(--frame-edge), var(--frame-edge-alt));
+    --cut-surface-fill: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--frame-edge) 24%, var(--frame-surface-top)),
+      var(--frame-surface-bottom)
+    );
+  }
+
+  .cut-frame.cut-platform:disabled,
+  .cut-frame.cut-platform:disabled:hover {
+    --cut-edge-w: 1px;
+    --cut-edge-fill: var(--border);
+    --cut-surface-fill: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--muted) 90%, transparent) 0 4px,
+      color-mix(in oklab, var(--muted) 45%, transparent) 4px 8px
+    );
+  }
 }
 
 .cut-frame::before {
