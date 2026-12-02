@@ -255,7 +255,6 @@
 			"locationDefaultDlc": "ゲームのプロジェクトの dlc-src フォルダー",
 			"targetPreview": "新しいフォルダー：",
 			"gitLabel": "git リポジトリを初期化",
-			"installLabel": "npm パッケージをインストール（npm が必要）",
 			"createButton": "作成",
 			"creating": "作成中…",
 			"created": "プロジェクトを作成しました",

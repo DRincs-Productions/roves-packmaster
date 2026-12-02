@@ -255,7 +255,6 @@
 			"locationDefaultDlc": "Der dlc-src-Ordner des Spielprojekts",
 			"targetPreview": "Neuer Ordner:",
 			"gitLabel": "Git-Repository initialisieren",
-			"installLabel": "npm-Pakete installieren (benötigt npm)",
 			"createButton": "Erstellen",
 			"creating": "Wird erstellt…",
 			"created": "Projekt erstellt",

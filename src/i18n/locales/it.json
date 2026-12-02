@@ -255,7 +255,6 @@
 			"locationDefaultDlc": "La cartella dlc-src del progetto del gioco",
 			"targetPreview": "Nuova cartella:",
 			"gitLabel": "Inizializza un repository git",
-			"installLabel": "Installa i pacchetti npm (serve npm)",
 			"createButton": "Crea",
 			"creating": "Creazione…",
 			"created": "Progetto creato",

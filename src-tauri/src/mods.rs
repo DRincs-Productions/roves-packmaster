@@ -30,7 +30,6 @@ pub struct CreateRequest {
     /// `<game>/dlc-src/<id>`).
     pub dir: Option<String>,
     pub git: bool,
-    pub install: bool,
 }
 
 /// `roves mod check --json`.
@@ -85,9 +84,6 @@ pub fn create_args(request: &CreateRequest) -> Vec<OsString> {
         if let Some(value) = non_empty(value) {
             push(flag, value);
         }
-    }
-    if request.install {
-        args.push("--install".into());
     }
     if request.git {
         args.push("--git".into());
@@ -288,7 +284,6 @@ mod tests {
             author: "  ".into(),
             dir: Some("C:/mods/new-ending".into()),
             git: false,
-            install: false,
         }
     }
 
@@ -317,7 +312,6 @@ mod tests {
             author: "Me".into(),
             dir: None,
             git: true,
-            install: true,
             ..create_request()
         };
         assert_eq!(
@@ -337,7 +331,6 @@ mod tests {
                 "An extra ending.",
                 "--author",
                 "Me",
-                "--install",
                 "--git",
                 "-y"
             ]

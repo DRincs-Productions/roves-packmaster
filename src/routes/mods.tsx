@@ -15,13 +15,17 @@ function ModsView() {
   const [requestedDir, setRequestedDir] = useState<string | null>(null);
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold">{t("mods.title")}</h1>
-        <p className="text-muted-foreground text-sm">{t("mods.description")}</p>
+    <div className="flex w-full max-w-5xl flex-col gap-7">
+      <div className="space-y-3">
+        <h1 className="page-title">{t("mods.title")}</h1>
+        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
+          {t("mods.description")}
+        </p>
       </div>
-      <OpenAddonCard requestedDir={requestedDir} />
-      <CreateAddonCard onOpen={setRequestedDir} />
+      <div className="grid items-start gap-5 lg:grid-cols-[0.85fr_1.15fr]">
+        <OpenAddonCard requestedDir={requestedDir} />
+        <CreateAddonCard onOpen={setRequestedDir} />
+      </div>
     </div>
   );
 }

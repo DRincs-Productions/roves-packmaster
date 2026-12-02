@@ -31,7 +31,7 @@ command that needs it (env vars don't survive across separate tool calls here); 
 **Every time you change a file in this project, before considering the change done:**
 
 ```bash
-npm run check   # biome check --write . -- formats AND lints, applying safe fixes
+bun run check   # biome check --write . -- formats AND lints, applying safe fixes
 ```
 
 Read what it reports even after auto-fixing — some findings (accessibility, suspicious
@@ -112,12 +112,12 @@ without being able to try an option that can't work here.
   Release as `roves-<target-triple>[.exe]`). Tauri bundles it as `bundle.externalBin`
   (`binaries/roves`, i.e. `src-tauri/binaries/roves-<target-triple>[.exe]`, git-ignored) and puts
   it next to Packmaster's executable as `roves[.exe]`, where `roves_cli::sidecar_path` finds it
-  (also in `tauri dev`). `npm run sidecar` (`scripts/fetch-roves-cli.mjs`) downloads it; both
+  (also in `tauri dev`). `bun run sidecar` (`scripts/fetch-roves-cli.mjs`) downloads it; both
   CI workflows run it before `tauri build`, and stage `roves[.exe]` next to the portable
   Windows/Linux executable (the macOS `.app` carries it in `Contents/MacOS`).
 - **One roves-cli pin:** `src/lib/roves-cli-version.txt` (the exact CLI version, no `v`). To
   bump it: release roves-cli (its Release workflow publishes the npm package and the
-  standalone executables), check `npm run sidecar` downloads them, then update the file. A
+  standalone executables), check `bun run sidecar` downloads them, then update the file. A
   CLI change of `bundle`'s options or `--json`/`--progress json` output needs a matching
   change in `roves_cli.rs` (argument builder, result and progress parsing; unit tests there).
 - **One shell pin:** update `src/lib/shell-version.txt` after verifying a new engine release.

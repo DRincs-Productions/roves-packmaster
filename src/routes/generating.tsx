@@ -3,9 +3,9 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { openPath } from "@tauri-apps/plugin-opener";
+import { useAnimate } from "motion/react-mini";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import roversIcon from "@/assets/roves-icon.svg";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useSettings } from "@/lib/settings-context";
@@ -39,6 +39,7 @@ function GeneratingView() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { settings } = useSettings();
+  const [successIcon, animate] = useAnimate<HTMLSpanElement>();
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<Status>("running");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -106,6 +107,16 @@ function GeneratingView() {
     // just here to satisfy the lint rule honestly rather than suppress it.
   }, [settings, navigate, t]);
 
+  useEffect(() => {
+    if (status !== "done" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const animation = animate(
+      successIcon.current,
+      { opacity: [0.75, 1], transform: ["scale(0.9)", "scale(1)"] },
+      { duration: 0.18, ease: [0.23, 1, 0.32, 1] },
+    );
+    return () => animation.stop();
+  }, [animate, status, successIcon]);
+
   const handleOpenFolder = async () => {
     if (releaseDirRef.current) {
       await openPath(releaseDirRef.current);
@@ -113,27 +124,28 @@ function GeneratingView() {
   };
 
   return (
-    <div className="my-auto flex flex-col items-center gap-8 text-center">
-      <div className="flex items-center gap-4">
-        <img src={roversIcon} alt="" className="h-16 w-16" />
-        <span className="font-heading text-5xl leading-none tracking-wide">Roves</span>
-      </div>
-
+    <section
+      className="my-auto flex w-full max-w-xl flex-col items-center rounded-xl border border-border bg-card p-6 text-center sm:p-10"
+      aria-live="polite"
+    >
       {status === "running" && (
-        <div className="flex w-72 flex-col gap-3">
+        <div className="flex w-full flex-col gap-4">
+          <h1 className="page-title">{t("generating.title")}</h1>
           <Progress value={progress} />
-          <p className="text-muted-foreground text-sm">{phaseText ?? t("generating.title")}</p>
+          {phaseText && <p className="text-sm text-muted-foreground">{phaseText}</p>}
         </div>
       )}
 
       {status === "done" && (
         <div className="flex flex-col items-center gap-3">
-          <CheckCircle className="text-primary size-10" weight="fill" />
-          <h2 className="text-lg font-semibold">{t("generating.doneTitle")}</h2>
+          <span ref={successIcon}>
+            <CheckCircle className="size-12 text-[#a2d8af]" weight="fill" aria-hidden="true" />
+          </span>
+          <h1 className="page-title">{t("generating.doneTitle")}</h1>
           <p className="text-muted-foreground max-w-sm text-sm">
             {t("generating.doneDescription", { folder: "release" })}
           </p>
-          <div className="mt-2 flex gap-3">
+          <div className="mt-2 flex flex-wrap justify-center gap-3">
             <Button type="button" variant="outline" onClick={() => navigate({ to: "/configure" })}>
               {t("generating.startOver")}
             </Button>
@@ -147,7 +159,7 @@ function GeneratingView() {
       {status === "error" && (
         <div className="flex flex-col items-center gap-3">
           <WarningCircle className="text-destructive size-10" weight="fill" />
-          <h2 className="text-lg font-semibold">{t("generating.errorTitle")}</h2>
+          <h1 className="page-title">{t("generating.errorTitle")}</h1>
           <p className="text-muted-foreground max-w-sm text-sm">
             {errorMessage ?? t("generating.errorGeneric")}
           </p>
@@ -156,6 +168,6 @@ function GeneratingView() {
           </Button>
         </div>
       )}
-    </div>
+    </section>
   );
 }

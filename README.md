@@ -150,21 +150,24 @@ Every screen shows the Roves icon and wordmark, and is available in nine languag
 
 ## Development
 
-Run `npm install` and `npm run dev`, then open <http://localhost:1420/> to preview the
+The interface uses the Roves mascot and a warm, dark palette across packaging and mod tools.
+Packmaster scaffolds mod and DLC projects without installing their dependencies.
+
+Run `bun install --frozen-lockfile` and `bun run dev`, then open <http://localhost:1420/> to preview the
 interface in a browser. **Browse** selects a demo game folder. Settings last until you
 reload the tab, and the generation screen uses a simulated result. Use Tauri below for
 real files, packaging, signing and mod operations.
 
 ```bash
-npm install
-npm run sidecar     # downloads the pinned roves-cli sidecar (src/lib/roves-cli-version.txt)
-npm run tauri dev
+bun install --frozen-lockfile
+bun run sidecar     # downloads the pinned roves-cli sidecar (src/lib/roves-cli-version.txt)
+bun run tauri dev
 ```
 
-`npm run sidecar` puts the standalone roves-cli executable of the pinned release in
+`bun run sidecar` puts the standalone roves-cli executable of the pinned release in
 `src-tauri/binaries/roves-<target-triple>[.exe]` (Tauri `externalBin`; it is copied next to
 Packmaster's executable). To try an unreleased CLI, build it in roves-cli
-(`npm run build:sea`) and run `npm run sidecar -- --from <path to roves-<triple>.exe>`.
+(`npm run build:sea`) and run `bun run sidecar -- --from <path to roves-<triple>.exe>`.
 
 ## Testing a build without compiling it yourself
 

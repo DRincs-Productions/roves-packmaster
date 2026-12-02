@@ -255,7 +255,6 @@
 			"locationDefaultDlc": "게임 프로젝트의 dlc-src 폴더",
 			"targetPreview": "새 폴더:",
 			"gitLabel": "git 저장소 초기화",
-			"installLabel": "npm 패키지 설치(npm 필요)",
 			"createButton": "만들기",
 			"creating": "만드는 중…",
 			"created": "프로젝트를 만들었습니다",

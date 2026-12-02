@@ -14,15 +14,17 @@ export const Route = createRootRoute({
 function RootLayout() {
   return (
     <div className="flex min-h-svh flex-col">
-      <div className="bg-background sticky top-0 z-20 flex items-center justify-between border-b">
-        <BrandHeader />
-        <div className="flex items-center gap-2 pr-6">
+      <div className="sticky top-0 z-20 border-b bg-background">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-7">
+          <BrandHeader />
           <ScreenSwitch />
-          <InfoPopover />
-          <LanguageSwitcher />
+          <div className="flex items-center gap-2">
+            <InfoPopover />
+            <LanguageSwitcher />
+          </div>
         </div>
       </div>
-      <main className="flex flex-1 flex-col items-center px-6 py-10">
+      <main className="flex flex-1 flex-col items-center px-4 py-7 sm:px-7 sm:py-10">
         <Outlet />
       </main>
     </div>

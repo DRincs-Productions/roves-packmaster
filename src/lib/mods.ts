@@ -18,7 +18,6 @@ export interface CreateAddonRequest {
    * `<game>/dlc-src/<id>`). */
   dir: string | null;
   git: boolean;
-  install: boolean;
 }
 
 /** `roves mod check --json`. */

@@ -17,10 +17,12 @@ export function BrandHeader() {
   }, []);
 
   return (
-    <header className="flex items-center gap-3 px-6 py-4">
-      <img src={roversIcon} alt="" className="h-9 w-9" />
-      <span className="font-heading text-2xl leading-none tracking-wide">Roves Packmaster</span>
-      {version && <span className="text-muted-foreground self-end text-xs">v{version}</span>}
+    <header className="flex items-center gap-2.5">
+      <img src={roversIcon} alt="" className="size-9 shrink-0" />
+      <span className="font-heading text-2xl leading-none">Roves Packmaster</span>
+      {version && (
+        <span className="text-muted-foreground hidden text-xs lg:inline">v{version}</span>
+      )}
     </header>
   );
 }

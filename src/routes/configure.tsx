@@ -473,10 +473,10 @@ function ConfigureView() {
   };
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold">{t("configure.title")}</h1>
-        <p className="text-muted-foreground text-sm">
+    <div className="flex w-full max-w-4xl flex-col gap-6">
+      <div className="space-y-3">
+        <h1 className="page-title">{t("configure.title")}</h1>
+        <p className="break-all text-sm text-muted-foreground">
           {t("configure.sourceLabel")}: <span className="font-mono">{settings.sourceDir}</span>{" "}
           <button
             type="button"
@@ -494,35 +494,37 @@ function ConfigureView() {
           <CardDescription>{t("configure.releaseInfo.description")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="game-name">{t("configure.releaseInfo.nameLabel")}</Label>
-            <Input
-              id="game-name"
-              value={releaseInfo.name}
-              placeholder={t("configure.releaseInfo.namePlaceholder")}
-              disabled={nameFromPackageJson}
-              onChange={(e) => updateReleaseInfo({ name: e.target.value })}
-            />
-            {nameFromPackageJson && (
-              <p className="text-muted-foreground text-xs">
-                {t("configure.releaseInfo.nameFromPackageJson")}
-              </p>
-            )}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="game-version">{t("configure.releaseInfo.versionLabel")}</Label>
-            <Input
-              id="game-version"
-              value={releaseInfo.version}
-              placeholder="1.0.0"
-              disabled={versionFromPackageJson}
-              onChange={(e) => updateReleaseInfo({ version: e.target.value })}
-            />
-            {versionFromPackageJson && (
-              <p className="text-muted-foreground text-xs">
-                {t("configure.releaseInfo.versionFromPackageJson")}
-              </p>
-            )}
+          <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="game-name">{t("configure.releaseInfo.nameLabel")}</Label>
+              <Input
+                id="game-name"
+                value={releaseInfo.name}
+                placeholder={t("configure.releaseInfo.namePlaceholder")}
+                disabled={nameFromPackageJson}
+                onChange={(e) => updateReleaseInfo({ name: e.target.value })}
+              />
+              {nameFromPackageJson && (
+                <p className="text-muted-foreground text-xs">
+                  {t("configure.releaseInfo.nameFromPackageJson")}
+                </p>
+              )}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="game-version">{t("configure.releaseInfo.versionLabel")}</Label>
+              <Input
+                id="game-version"
+                value={releaseInfo.version}
+                placeholder="1.0.0"
+                disabled={versionFromPackageJson}
+                onChange={(e) => updateReleaseInfo({ version: e.target.value })}
+              />
+              {versionFromPackageJson && (
+                <p className="text-muted-foreground text-xs">
+                  {t("configure.releaseInfo.versionFromPackageJson")}
+                </p>
+              )}
+            </div>
           </div>
           <div className="flex flex-col gap-1.5">
             <Label>{t("configure.releaseInfo.iconLabel")}</Label>
@@ -559,89 +561,91 @@ function ConfigureView() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("configure.portable.title")}</CardTitle>
-          <CardDescription>{t("configure.portable.description")}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2">
-          <div className="flex gap-3">
-            {PORTABLE_PLATFORMS.map((p) => {
-              const isAvailable = availability?.[p] ?? true;
-              return (
-                <PlatformToggle
+      <div className="grid items-start gap-5 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("configure.portable.title")}</CardTitle>
+            <CardDescription>{t("configure.portable.description")}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            <div className="flex gap-3">
+              {PORTABLE_PLATFORMS.map((p) => {
+                const isAvailable = availability?.[p] ?? true;
+                return (
+                  <PlatformToggle
+                    key={p}
+                    platform={p}
+                    label={t(`configure.portable.${p}`)}
+                    selected={isAvailable && settings.portable[p]}
+                    disabled={!isAvailable}
+                    onSelectedChange={(selected) =>
+                      updateSettings({ portable: { ...settings.portable, [p]: selected } })
+                    }
+                  />
+                );
+              })}
+            </div>
+            {unavailablePlatforms.length > 0 && (
+              <p className="text-destructive flex items-center gap-1.5 text-xs">
+                <WarningCircle className="size-3.5 shrink-0" weight="fill" />
+                {t("configure.portable.shellUnavailable", {
+                  platforms: unavailablePlatforms.map((p) => t(`system.${p}`)).join(", "),
+                })}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("configure.installers.title")}</CardTitle>
+            <CardDescription>{t("configure.installers.description")}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            <div className="flex gap-3">
+              {PORTABLE_PLATFORMS.map((p) => (
+                <InstallerCard
                   key={p}
                   platform={p}
-                  label={t(`configure.portable.${p}`)}
-                  selected={isAvailable && settings.portable[p]}
-                  disabled={!isAvailable}
-                  onSelectedChange={(selected) =>
-                    updateSettings({ portable: { ...settings.portable, [p]: selected } })
+                  title={t(`configure.installers.${p}`)}
+                  typeLabel={t("configure.installers.typeLabel")}
+                  enabled={settings.installers[p].enabled}
+                  onEnabledChange={(enabled) =>
+                    updateSettings({
+                      installers: {
+                        ...settings.installers,
+                        [p]: {
+                          ...settings.installers[p],
+                          enabled,
+                          // Default to the one real format that exists per platform today, so
+                          // enabling a card doesn't also require opening its (currently
+                          // single-option) format picker just to get anything selected.
+                          formats:
+                            enabled && settings.installers[p].formats.length === 0
+                              ? INSTALLER_FORMATS[p].map((f) => f.value)
+                              : settings.installers[p].formats,
+                        },
+                      },
+                    })
+                  }
+                  available={installerAvailability ? installerAvailability[p].available : null}
+                  unavailableReason={installerAvailability ? installerAvailability[p].reason : null}
+                  availableFormats={INSTALLER_FORMATS[p]}
+                  formats={settings.installers[p].formats}
+                  onFormatsChange={(formats) =>
+                    updateSettings({
+                      installers: {
+                        ...settings.installers,
+                        [p]: { ...settings.installers[p], formats },
+                      },
+                    })
                   }
                 />
-              );
-            })}
-          </div>
-          {unavailablePlatforms.length > 0 && (
-            <p className="text-destructive flex items-center gap-1.5 text-xs">
-              <WarningCircle className="size-3.5 shrink-0" weight="fill" />
-              {t("configure.portable.shellUnavailable", {
-                platforms: unavailablePlatforms.map((p) => t(`system.${p}`)).join(", "),
-              })}
-            </p>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("configure.installers.title")}</CardTitle>
-          <CardDescription>{t("configure.installers.description")}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2">
-          <div className="flex gap-3">
-            {PORTABLE_PLATFORMS.map((p) => (
-              <InstallerCard
-                key={p}
-                platform={p}
-                title={t(`configure.installers.${p}`)}
-                typeLabel={t("configure.installers.typeLabel")}
-                enabled={settings.installers[p].enabled}
-                onEnabledChange={(enabled) =>
-                  updateSettings({
-                    installers: {
-                      ...settings.installers,
-                      [p]: {
-                        ...settings.installers[p],
-                        enabled,
-                        // Default to the one real format that exists per platform today, so
-                        // enabling a card doesn't also require opening its (currently
-                        // single-option) format picker just to get anything selected.
-                        formats:
-                          enabled && settings.installers[p].formats.length === 0
-                            ? INSTALLER_FORMATS[p].map((f) => f.value)
-                            : settings.installers[p].formats,
-                      },
-                    },
-                  })
-                }
-                available={installerAvailability ? installerAvailability[p].available : null}
-                unavailableReason={installerAvailability ? installerAvailability[p].reason : null}
-                availableFormats={INSTALLER_FORMATS[p]}
-                formats={settings.installers[p].formats}
-                onFormatsChange={(formats) =>
-                  updateSettings({
-                    installers: {
-                      ...settings.installers,
-                      [p]: { ...settings.installers[p], formats },
-                    },
-                  })
-                }
-              />
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       <Card>
         <CardHeader>
@@ -1378,9 +1382,11 @@ function ConfigureView() {
         </Alert>
       )}
 
-      <Button type="button" size="lg" className="self-end" onClick={handleGenerateClick}>
-        {t("configure.startButton")}
-      </Button>
+      <div className="sticky bottom-0 flex justify-end border-t border-border bg-background py-3">
+        <Button type="button" size="lg" onClick={handleGenerateClick}>
+          {t("configure.startButton")}
+        </Button>
+      </div>
     </div>
   );
 }

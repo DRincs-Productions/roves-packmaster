@@ -255,7 +255,6 @@
 			"locationDefaultDlc": "Папка dlc-src проекта игры",
 			"targetPreview": "Новая папка:",
 			"gitLabel": "Инициализировать репозиторий git",
-			"installLabel": "Установить пакеты npm (нужен npm)",
 			"createButton": "Создать",
 			"creating": "Создание…",
 			"created": "Проект создан",

@@ -255,7 +255,6 @@
 			"locationDefaultDlc": "游戏项目的 dlc-src 文件夹",
 			"targetPreview": "新文件夹：",
 			"gitLabel": "初始化 git 仓库",
-			"installLabel": "安装 npm 包（需要 npm）",
 			"createButton": "创建",
 			"creating": "正在创建…",
 			"created": "项目已创建",

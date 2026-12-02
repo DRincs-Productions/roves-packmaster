@@ -1,12 +1,12 @@
-import { FolderOpen, WarningCircle } from "@phosphor-icons/react";
+import { ArrowRight, FolderOpen, WarningCircle } from "@phosphor-icons/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { open } from "@tauri-apps/plugin-dialog";
 import { exists } from "@tauri-apps/plugin-fs";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import mascot from "@/assets/roves-icon.svg";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { useSettings } from "@/lib/settings-context";
 
@@ -72,62 +72,74 @@ function SourceView() {
   };
 
   return (
-    <Card className="my-auto w-full max-w-xl">
-      <CardHeader>
-        <CardTitle className="text-xl">{t("source.title")}</CardTitle>
-        <CardDescription>
-          {t("source.description", {
-            dist: "dist/",
-            command: "npm run build",
-            packageJson: "package.json",
-          })}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="source-dir">{t("source.pathLabel")}</Label>
-          <div className="flex gap-2">
-            <div
-              id="source-dir"
-              className="border-input bg-transparent text-muted-foreground flex h-9 flex-1 items-center truncate rounded-md border px-3 text-sm"
-            >
-              {selectedDir ?? t("source.pathPlaceholder")}
-            </div>
-            <Button type="button" variant="outline" onClick={handleBrowse}>
-              <FolderOpen />
-              {t("common.browse")}
-            </Button>
-          </div>
+    <section className="my-auto grid w-full max-w-5xl overflow-hidden rounded-xl border border-border bg-card md:grid-cols-[1.12fr_0.88fr]">
+      <div className="flex min-w-0 flex-col justify-center gap-6 p-5 sm:p-8 lg:p-11">
+        <div className="space-y-3">
+          <h1 className="page-title">{t("source.title")}</h1>
+          <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
+            {t("source.description", {
+              dist: "dist/",
+              command: "npm run build",
+              packageJson: "package.json",
+            })}
+          </p>
         </div>
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="source-dir">{t("source.pathLabel")}</Label>
+            <div className="flex min-w-0 flex-wrap gap-2 sm:flex-nowrap">
+              <div
+                id="source-dir"
+                title={selectedDir ?? undefined}
+                className="border-input bg-transparent text-muted-foreground flex h-10 min-w-0 flex-1 items-center truncate rounded-md border px-3 text-sm"
+              >
+                {selectedDir ?? t("source.pathPlaceholder")}
+              </div>
+              <Button type="button" variant="outline" size="lg" onClick={handleBrowse}>
+                <FolderOpen />
+                {t("common.browse")}
+              </Button>
+            </div>
+          </div>
 
-        {errorReason && (
-          <Alert variant="destructive">
-            <WarningCircle />
-            <AlertTitle>{t("source.errorTitle")}</AlertTitle>
-            <AlertDescription>
-              {errorReason === "missing-index"
-                ? t("source.errorDescription", {
-                    indexHtml: "index.html",
-                    dist: "dist/",
-                  })
-                : t("source.errorLooksLikeSource", {
-                    packageJson: "package.json",
-                    dist: "dist/",
-                    command: "npm run build",
-                  })}
-            </AlertDescription>
-          </Alert>
-        )}
+          {errorReason && (
+            <Alert variant="destructive">
+              <WarningCircle />
+              <AlertTitle>{t("source.errorTitle")}</AlertTitle>
+              <AlertDescription>
+                {errorReason === "missing-index"
+                  ? t("source.errorDescription", {
+                      indexHtml: "index.html",
+                      dist: "dist/",
+                    })
+                  : t("source.errorLooksLikeSource", {
+                      packageJson: "package.json",
+                      dist: "dist/",
+                      command: "npm run build",
+                    })}
+              </AlertDescription>
+            </Alert>
+          )}
 
-        <Button
-          type="button"
-          className="self-end"
-          disabled={!selectedDir || isAnalyzing}
-          onClick={handleContinue}
-        >
-          {isAnalyzing ? t("source.analyzing") : t("common.continue")}
-        </Button>
-      </CardContent>
-    </Card>
+          <Button
+            type="button"
+            size="lg"
+            className="self-start"
+            disabled={!selectedDir || isAnalyzing}
+            onClick={handleContinue}
+          >
+            {isAnalyzing ? t("source.analyzing") : t("common.continue")}
+            <ArrowRight aria-hidden="true" />
+          </Button>
+        </div>
+      </div>
+      <div className="source-art order-first grid place-items-center border-b border-border px-6 py-5 md:order-last md:border-b-0 md:border-l">
+        <img
+          src={mascot}
+          alt=""
+          className="aspect-square w-40 object-contain sm:w-48 md:w-full md:max-w-80"
+        />
+      </div>
+    </section>
   );
 }

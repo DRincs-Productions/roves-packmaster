@@ -36,7 +36,6 @@ export function CreateAddonCard({ onOpen }: CreateAddonCardProps) {
   const [author, setAuthor] = useState("");
   const [location, setLocation] = useState<string | null>(null);
   const [git, setGit] = useState(true);
-  const [install, setInstall] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<string | null>(null);
@@ -79,7 +78,6 @@ export function CreateAddonCard({ onOpen }: CreateAddonCardProps) {
           author,
           dir: targetDir,
           git,
-          install,
         }),
       );
     } catch (e) {
@@ -176,14 +174,6 @@ export function CreateAddonCard({ onOpen }: CreateAddonCardProps) {
         <div className="flex items-center gap-2">
           <Checkbox id="addon-git" checked={git} onCheckedChange={(checked) => setGit(checked)} />
           <Label htmlFor="addon-git">{t("mods.create.gitLabel")}</Label>
-        </div>
-        <div className="flex items-center gap-2">
-          <Checkbox
-            id="addon-install"
-            checked={install}
-            onCheckedChange={(checked) => setInstall(checked)}
-          />
-          <Label htmlFor="addon-install">{t("mods.create.installLabel")}</Label>
         </div>
 
         {error && (

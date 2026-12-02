@@ -1,3 +1,4 @@
+import { GameController, PuzzlePiece } from "@phosphor-icons/react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -25,11 +26,13 @@ export function ScreenSwitch() {
 
   return (
     <Tabs value={current} onValueChange={(value) => handleChange(value as Screen)}>
-      <TabsList>
+      <TabsList className="h-10 gap-1 border border-border bg-card p-1">
         <TabsTrigger value="game" disabled={pathname.startsWith("/generating")}>
+          <GameController aria-hidden="true" />
           {t("screens.game")}
         </TabsTrigger>
         <TabsTrigger value="mods" disabled={pathname.startsWith("/generating")}>
+          <PuzzlePiece aria-hidden="true" />
           {t("screens.mods")}
         </TabsTrigger>
       </TabsList>
