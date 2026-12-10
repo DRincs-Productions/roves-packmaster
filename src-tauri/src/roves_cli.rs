@@ -42,6 +42,8 @@ pub struct BundleRequest<'a> {
     pub content_layout: &'a str,
     pub compression_level: u8,
     pub max_archive_size_mb: u32,
+    /// `--precompile-effects`: write `game/roves-effects.json` for the Windows player.
+    pub precompile_effects: bool,
     /// `--no-mods`: no third-party mods (official DLC still load). `false` leaves the decision
     /// to the game's `package.json` (`roves.mods`).
     pub no_mods: bool,
@@ -125,6 +127,9 @@ pub fn bundle_args(request: &BundleRequest) -> Vec<OsString> {
     args.push(request.compression_level.to_string().into());
     args.push("--max-archive-size".into());
     args.push(format!("{}MB", request.max_archive_size_mb).into());
+    if request.precompile_effects {
+        args.push("--precompile-effects".into());
+    }
     if request.no_mods {
         args.push("--no-mods".into());
     }
@@ -291,6 +296,7 @@ mod tests {
             content_layout: "archive",
             compression_level: 0,
             max_archive_size_mb: 300,
+            precompile_effects: false,
             no_mods: false,
             dlc: &[],
             project_dir: None,
@@ -349,6 +355,8 @@ mod tests {
         ]));
         let mcp = BundleRequest { mcp: true, ..request(content, out, cache) };
         assert!(strings(bundle_args(&mcp)).contains(&"--enable-mcp".to_string()));
+        let effects = BundleRequest { precompile_effects: true, ..request(content, out, cache) };
+        assert!(strings(bundle_args(&effects)).ends_with(&["300MB".to_string(), "--precompile-effects".into()]));
     }
 
     #[test]

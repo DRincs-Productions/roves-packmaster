@@ -1295,6 +1295,28 @@ function ConfigureView() {
             </AccordionContent>
           </AccordionItem>
           <AccordionItem
+            value="effects"
+            className="rounded-xl border bg-card px-4 shadow-xs ring-1 ring-foreground/10"
+          >
+            <AccordionTrigger>{t("configure.effects.title")}</AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-3">
+              <p className="text-muted-foreground text-sm">{t("configure.effects.description")}</p>
+              <div className="flex items-center justify-between gap-4">
+                <Label htmlFor="precompile-effects">{t("configure.effects.enableLabel")}</Label>
+                <Switch
+                  id="precompile-effects"
+                  checked={settings.content.precompileEffects}
+                  onCheckedChange={(checked) =>
+                    updateSettings({
+                      content: { ...settings.content, precompileEffects: checked },
+                    })
+                  }
+                />
+              </div>
+              <p className="text-muted-foreground text-xs">{t("configure.effects.hint")}</p>
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem
             value="mods"
             className="rounded-xl border bg-card px-4 shadow-xs ring-1 ring-foreground/10"
           >

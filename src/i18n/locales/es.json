@@ -161,6 +161,12 @@
 			"maxSizeLabel": "Contenedor más grande (MB)",
 			"maxSizeHint": "Las carpetas más grandes se dividen en varios contenedores. Por defecto 300 MB."
 		},
+		"effects": {
+			"title": "Efectos precompilados",
+			"description": "Si tu juego usa efectos visuales pesados (desenfoques, desenfoque de fondo, sombras, degradados, máscaras, modos de fusión), la primera vez que los dibuja la tarjeta gráfica tiene que prepararlos y el juego puede trabarse un instante. Actívalo para que el reproductor de Windows los prepare al iniciar.",
+			"enableLabel": "Precompilar los efectos del juego al iniciar",
+			"hint": "Tiene un coste en cada inicio: el reproductor analiza los efectos del juego y los prepara cada vez que el juego arranca, usando tiempo de CPU. Déjalo desactivado si tu juego no muestra ese tirón. Por ahora solo en Windows."
+		},
 		"mods": {
 			"title": "Mods y DLC",
 			"description": "Si los jugadores pueden añadir mods a este juego y los DLC oficiales que se distribuyen con él. Ambos necesitan el package.json del juego, que indica su nombre y versión.",

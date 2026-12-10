@@ -161,6 +161,12 @@
 			"maxSizeLabel": "Größtes Archiv (MB)",
 			"maxSizeHint": "Größere Ordner werden auf mehrere Archive aufgeteilt. Standard 300 MB."
 		},
+		"effects": {
+			"title": "Vorkompilierte Effekte",
+			"description": "Wenn dein Spiel aufwendige visuelle Effekte nutzt (Unschärfe, Hintergrundunschärfe, Schatten, Verläufe, Masken, Mischmodi), muss die Grafikkarte sie beim ersten Zeichnen vorbereiten, und das Spiel kann kurz ruckeln. Aktiviere dies, damit der Windows-Player sie stattdessen beim Start vorbereitet.",
+			"enableLabel": "Effekte des Spiels beim Start vorkompilieren",
+			"hint": "Das kostet bei jedem Start: Der Player analysiert die Effekte des Spiels und bereitet sie bei jedem Spielstart vor, was CPU-Zeit braucht. Lass es aus, solange dein Spiel dieses Ruckeln nicht zeigt. Vorerst nur unter Windows."
+		},
 		"mods": {
 			"title": "Mods und DLC",
 			"description": "Ob Spieler diesem Spiel Mods hinzufügen können, und die offiziellen DLC, die mit ihm ausgeliefert werden. Beides braucht die package.json des Spiels, die seinen Namen und seine Version angibt.",

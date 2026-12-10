@@ -50,6 +50,10 @@ export interface ContentSettings {
   compressionLevel: number;
   /** Largest asset archive in MB (1 MB = 1,000,000 bytes). */
   maxArchiveSizeMb: number;
+  /** `--precompile-effects`: write `game/roves-effects.json`, so the Windows player
+   * precompiles the game's CSS effects at every launch. Costs CPU at each launch; off by
+   * default, for games with heavy effects. */
+  precompileEffects: boolean;
 }
 
 /** Mods and official DLC of the desktop packages (`roves bundle --no-mods`, `--dlc`,
@@ -197,6 +201,7 @@ export const defaultSettings: PackmasterSettings = {
     layout: "archive",
     compressionLevel: 0,
     maxArchiveSizeMb: 300,
+    precompileEffects: false,
   },
   mods: {
     allowMods: true,

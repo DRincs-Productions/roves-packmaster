@@ -161,6 +161,12 @@
 			"maxSizeLabel": "Largest archive (MB)",
 			"maxSizeHint": "Folders bigger than this are split into several archives. Default 300 MB."
 		},
+		"effects": {
+			"title": "Precompiled effects",
+			"description": "If your game uses heavy visual effects (blurs, background blur, shadows, gradients, masks, blend modes), the first time it draws them the graphics card has to prepare them, and the game can stutter for a moment. Turn this on to have the Windows player prepare them at startup instead.",
+			"enableLabel": "Precompile the game's effects at startup",
+			"hint": "This has a cost at every launch: the player analyzes the game's effects and prepares them each time the game starts, using CPU time. Leave it off unless your game shows that stutter. Windows only for now."
+		},
 		"mods": {
 			"title": "Mods and DLC",
 			"description": "Whether players can add mods to this game, and the official DLC shipped with it. Both need your game's package.json, which gives the game's name and version.",

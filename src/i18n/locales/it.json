@@ -161,6 +161,12 @@
 			"maxSizeLabel": "Archivio più grande (MB)",
 			"maxSizeHint": "Le cartelle più grandi vengono divise in più archivi. Predefinito 300 MB."
 		},
+		"effects": {
+			"title": "Effetti precompilati",
+			"description": "Se il gioco usa effetti visivi pesanti (sfocature, sfocatura dello sfondo, ombre, gradienti, maschere, modalità di fusione), la prima volta che li disegna la scheda grafica deve prepararli e il gioco può bloccarsi per un istante. Attiva questa opzione per farli preparare al player Windows già all'avvio.",
+			"enableLabel": "Precompila gli effetti del gioco all'avvio",
+			"hint": "Ha un costo a ogni avvio: il player analizza gli effetti del gioco e li prepara ogni volta che il gioco parte, usando tempo di CPU. Lasciala disattivata se il gioco non mostra quel blocco. Per ora solo su Windows."
+		},
 		"mods": {
 			"title": "Mod e DLC",
 			"description": "Se i giocatori possono aggiungere mod a questo gioco e i DLC ufficiali distribuiti con esso. Entrambi richiedono il package.json del gioco, che ne indica nome e versione.",

@@ -299,6 +299,7 @@ async fn build_desktop(
         content_layout: &settings.content.layout,
         compression_level: settings.content.compression_level,
         max_archive_size_mb: settings.content.max_archive_size_mb,
+        precompile_effects: settings.content.precompile_effects,
         no_mods: !settings.mods.allow_mods,
         dlc: &settings.mods.dlc,
         project_dir: settings.mods.project_dir.as_deref().filter(|dir| !dir.trim().is_empty()).map(Path::new),

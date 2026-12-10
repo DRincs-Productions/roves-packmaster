@@ -43,14 +43,18 @@ pub struct McpSettings {
 }
 
 /// How roves-cli stores the game in `game/` (mirrors `src/lib/settings.ts`'s
-/// `ContentSettings`): `--content-layout`, `--compression-level`, `--max-archive-size`.
-/// Absent in older stored settings: the CLI defaults (archive, 0, 300 MB).
+/// `ContentSettings`): `--content-layout`, `--compression-level`, `--max-archive-size`,
+/// `--precompile-effects`. Absent in older stored settings: the CLI defaults (archive, 0,
+/// 300 MB, no precompiled effects).
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct ContentSettings {
     pub layout: String,
     pub compression_level: u8,
     pub max_archive_size_mb: u32,
+    /// `--precompile-effects`: the Windows player precompiles the game's CSS effects at
+    /// every launch (costs CPU at each launch; off by default).
+    pub precompile_effects: bool,
 }
 
 impl Default for ContentSettings {
@@ -59,6 +63,7 @@ impl Default for ContentSettings {
             layout: "archive".into(),
             compression_level: 0,
             max_archive_size_mb: 300,
+            precompile_effects: false,
         }
     }
 }

@@ -5,7 +5,7 @@ The frontend and Rust packager read the same `src/lib/shell-version.txt` pin; th
 version and downloaded release cannot drift through separate version constants. The pin is
 the patch range v0.9.x: Packmaster uses the newest published v0.9.N player, so player fixes
 arrive without a new Packmaster release (v0.9.0 was the first CEF player release; v0.7.15 and
-older are Servo shells with a different layout). The roves-cli sidecar is pinned to 0.7.0
+older are Servo shells with a different layout). The roves-cli sidecar is pinned to 0.8.0
 (`src/lib/roves-cli-version.txt`).
 
 A desktop GUI for packaging a web-built game into [Roves](https://github.com/DRincs-Productions/roves)
@@ -77,6 +77,11 @@ same as the portable/installable paths above.
   `roves-content.json`, `code.pack` (all JS, CSS, HTML, JSON, WASM) and one archive per folder
   (`assets-images.pack`, `root.pack`) that the player memory-maps; *Loose files* copies the build. Compression 0 (default,
   fastest in game) to 9; largest archive 300 MB by default.
+- **Precompiled effects (Advanced)**: off by default. On, roves-cli `--precompile-effects`
+  writes `game/roves-effects.json` (the CSS effects of the build: blurs, shadows, gradients,
+  masks, blend modes) and the Windows player prepares their GPU pipelines at every launch, so a
+  game with heavy effects does not stutter the first time it draws them. It costs CPU time at
+  every launch; turn it on only for a game that shows that stutter.
 
 ## What it does
 
@@ -100,7 +105,8 @@ same as the portable/installable paths above.
    - **Advanced** — Steam (a toggle plus your Steam App ID — downloads the Steam player
      package and writes a `steam_appid.txt` next to the packaged executable; see "Status"
      above), AI interaction (the players' local MCP bridge, see "Desktop
-     packages"), Game content (archives or loose files, compression, archive size) and Mods
+     packages"), Game content (archives or loose files, compression, archive size),
+     Precompiled effects and Mods
      and DLC (see below).
    - **Mobile (Android, experimental)** — builds a real, installable `.apk` alongside your
      desktop release, downloading a JRE and the Android SDK on first use (no NDK needed, no
