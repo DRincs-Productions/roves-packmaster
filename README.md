@@ -3,9 +3,9 @@
 The desktop outputs are built from the engine's **CEF players** (engine v0.9.0 and later).
 The frontend and Rust packager read the same `src/lib/shell-version.txt` pin; the displayed
 version and downloaded release cannot drift through separate version constants. The pin is
-the patch range v0.9.x: Packmaster uses the newest published v0.9.N player, so player fixes
+the patch range v0.10.x: Packmaster uses the newest published v0.10.N player, so player fixes
 arrive without a new Packmaster release (v0.9.0 was the first CEF player release; v0.7.15 and
-older are Servo shells with a different layout). The roves-cli sidecar is pinned to 0.8.0
+older are Servo shells with a different layout). The roves-cli sidecar is pinned to 0.8.1
 (`src/lib/roves-cli-version.txt`).
 
 A desktop GUI for packaging a web-built game into [Roves](https://github.com/DRincs-Productions/roves)
