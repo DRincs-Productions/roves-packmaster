@@ -75,12 +75,29 @@ pub struct Progress {
     pub fraction: f64,
 }
 
-/// The sidecar next to Packmaster's own executable (where Tauri puts `externalBin`, also in
-/// `tauri dev`).
+/// Where the `.deb` installs the sidecar (`src-tauri/tauri.deb.conf.json`, `deb.files`): a
+/// private folder, not `/usr/bin/roves`, which would collide with a roves-cli the user
+/// installed themselves.
+const DEB_SIDECAR: &str = "/usr/lib/roves-packmaster/roves";
+
+/// True when this executable is the one the Tauri `.deb` installed: the bundler stamps the
+/// bundle type into the packaged copy (`tauri::utils::platform::bundle_type`) and restores the
+/// original binary afterwards, so the portable build of the same run reports none.
+pub fn installed_deb() -> bool {
+    matches!(tauri::utils::platform::bundle_type(), Some(tauri::utils::config::BundleType::Deb))
+}
+
+/// The sidecar: the `.deb`'s private copy, otherwise `roves[.exe]` next to Packmaster's own
+/// executable (where Tauri puts `externalBin`, also in `tauri dev`, and where the portable
+/// zips and the macOS app carry it).
 pub fn sidecar_path() -> Result<PathBuf, String> {
-    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    let dir = exe.parent().ok_or_else(|| "executable has no parent directory".to_string())?;
-    let sidecar = dir.join(format!("roves{}", std::env::consts::EXE_SUFFIX));
+    let sidecar = if installed_deb() {
+        PathBuf::from(DEB_SIDECAR)
+    } else {
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        let dir = exe.parent().ok_or_else(|| "executable has no parent directory".to_string())?;
+        dir.join(format!("roves{}", std::env::consts::EXE_SUFFIX))
+    };
     if sidecar.is_file() {
         Ok(sidecar)
     } else {

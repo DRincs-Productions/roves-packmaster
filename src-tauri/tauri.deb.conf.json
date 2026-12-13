@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "externalBin": [],
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/lib/roves-packmaster/roves": "binaries/roves-x86_64-unknown-linux-gnu"
+        }
+      }
+    }
+  }
+}

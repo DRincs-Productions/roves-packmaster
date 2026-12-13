@@ -11,6 +11,21 @@ name: 'Release'
 # release the same way the engine repo's own CLAUDE.md documents: delete the GitHub Release
 # (or let create-release's own self-heal handle it) and the git tag, fix, then re-tag and
 # re-push.
+#
+# Assets (stable names: the wiki links them through /releases/latest/download/<name>):
+#   roves-packmaster_windows.exe  Tauri NSIS installer (per-user, no admin): installs
+#                                 roves-packmaster.exe and the roves.exe sidecar side by side
+#   roves-packmaster_windows.zip  portable folder, the same two executables
+#   roves-packmaster_ubuntu.deb   Tauri deb (built on Ubuntu 24.04): /usr/bin/roves-packmaster,
+#                                 the sidecar privately in /usr/lib/roves-packmaster/roves
+#                                 (src-tauri/tauri.deb.conf.json), never /usr/bin/roves
+#   roves-packmaster_linux.zip    portable folder: roves-packmaster and roves side by side
+#   roves-packmaster_macos.zip    Roves Packmaster.app (sidecar in Contents/MacOS)
+# The raw executable alone is never published: roves_cli::sidecar_path() needs the sidecar
+# next to it (or, for the installed deb, in /usr/lib/roves-packmaster).
+# None of these is code-signed yet (no signing identity exists; see README "Code signing"). The release is created as a draft and only published (and marked latest) by
+# the final job once every asset above is attached, so /releases/latest never points at a
+# release with missing downloads.
 
 on:
   push:
@@ -37,16 +52,25 @@ jobs:
           cat > notes.md <<'EOF'
           Roves Packmaster: a desktop GUI for packaging a web-built game into
           [Roves](https://github.com/DRincs-Productions/roves) distributions — no Rust or
-          Python needed. Portable only for now — no installer.
+          Python needed.
+
+          - Windows: `roves-packmaster_windows.exe` (installer, no admin rights needed) or
+            `roves-packmaster_windows.zip` (portable).
+          - Linux x64: `roves-packmaster_ubuntu.deb` (Ubuntu 24.04 or newer) or
+            `roves-packmaster_linux.zip` (portable; built on Ubuntu 24.04, needs a
+            distribution with at least its glibc and WebKitGTK 4.1).
+          - macOS (Apple silicon): `roves-packmaster_macos.zip`.
 
           Downloads the engine's own prebuilt shell at first use; doesn't bundle one.
           EOF
 
+          # A draft until the publish job has checked every asset is attached.
           gh release create "${{ github.ref_name }}" \
+            --draft \
             --title "Roves Packmaster ${{ github.ref_name }}" \
             --notes-file notes.md
 
-  # ── Build the real release bundle and publish it, once per platform ───────────────────
+  # ── Build the real release bundles and attach them to the draft, once per platform ──────
   build-and-publish:
     needs: create-release
     permissions:
@@ -93,14 +117,25 @@ jobs:
       # here (unlike the main engine repo) so the default stable channel is used as-is. No
       # PACKMASTER_TEST_BUILD here (unlike test.yml) — this targets shell.rs's pinned
       # TARGET_SHELL_VERSION, for a real, reproducible release.
-      - name: build Packmaster (portable, no installer)
+      # One build per platform: Tauri leaves the raw executable in target/release (staged
+      # below as the portable zip) and writes the bundle under target/release/bundle/.
+      # NSIS installs the externalBin sidecar next to the main executable as roves.exe
+      # (installer.nsi "Copy external binaries" into $INSTDIR). The deb would put externalBin in
+      # usr/bin as the generic `roves`, colliding with a user's own roves-cli, so the Linux build
+      # merges src-tauri/tauri.deb.conf.json: no externalBin, the sidecar as a deb.files entry in
+      # /usr/lib/roves-packmaster/ (the portable zip stages it from src-tauri/binaries anyway).
+      # deb.files keeps the source's mode, hence the chmod.
+      - name: build Packmaster
         shell: bash
         run: |
-          if [ "${{ matrix.os_name }}" = "macos" ]; then
-            bun run tauri build --bundles app
-          else
-            bun run tauri build --no-bundle
-          fi
+          case "${{ matrix.os_name }}" in
+            windows) bun run tauri build --bundles nsis ;;
+            linux)
+              chmod +x src-tauri/binaries/roves-x86_64-unknown-linux-gnu
+              bun run tauri build --bundles deb --config src-tauri/tauri.deb.conf.json
+              ;;
+            macos) bun run tauri build --bundles app ;;
+          esac
 
       - name: stage build output
         shell: bash
@@ -133,7 +168,7 @@ jobs:
           ZIP="roves-packmaster_${{ matrix.os_name }}.zip"
           cd out
           zip -r "$ZIP" roves-packmaster
-          echo "ZIP=out/$ZIP" >> "$GITHUB_ENV"
+          echo "ASSETS=out/$ZIP" >> "$GITHUB_ENV"
 
       - name: zip bundle (Windows)
         if: matrix.os_name == 'windows'
@@ -141,20 +176,109 @@ jobs:
         run: |
           $zip = "roves-packmaster_windows.zip"
           Compress-Archive -Path out/roves-packmaster -DestinationPath "out/$zip"
-          echo "ZIP=out/$zip" >> $env:GITHUB_ENV
+          echo "ASSETS=out/$zip" >> $env:GITHUB_ENV
+
+      # The installer under its stable name, then a real silent install (per-user, no UAC) into
+      # a scratch folder: the sidecar must land next to roves-packmaster.exe, byte for byte
+      # the pinned roves-cli executable. /S without /R does not start the app afterwards.
+      - name: stage and check the Windows installer
+        if: matrix.os_name == 'windows'
+        shell: pwsh
+        run: |
+          $setup = @(Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe)
+          if ($setup.Count -ne 1) { throw "expected one NSIS installer, found $($setup.Count)" }
+          $exe = "out/roves-packmaster_windows.exe"
+          Copy-Item $setup[0].FullName $exe
+          $dir = Join-Path $env:RUNNER_TEMP "packmaster-install"
+          $p = Start-Process -FilePath $exe -ArgumentList "/S", "/D=$dir" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "silent install failed with exit code $($p.ExitCode)" }
+          foreach ($f in "roves-packmaster.exe", "roves.exe", "uninstall.exe") {
+            if (-not (Test-Path (Join-Path $dir $f))) { throw "installed folder lacks $f" }
+          }
+          $installed = (Get-FileHash (Join-Path $dir "roves.exe")).Hash
+          $pinned = (Get-FileHash src-tauri/binaries/roves-x86_64-pc-windows-msvc.exe).Hash
+          if ($installed -ne $pinned) { throw "installed roves.exe differs from the pinned sidecar" }
+          Write-Output "::notice::NSIS installer OK: $((Get-ChildItem $dir).Name -join ', ')"
+          echo "ASSETS=$env:ASSETS $exe" >> $env:GITHUB_ENV
+
+      # The .deb under its stable name, checked against what the app expects: usr/bin holds only
+      # roves-packmaster (no generic usr/bin/roves), the sidecar is the executable
+      # /usr/lib/roves-packmaster/roves (roves_cli::DEB_SIDECAR) identical to the pinned roves-cli
+      # executable, and the packaged binary carries Tauri's deb bundle-type stamp
+      # (roves_cli::installed_deb) while the portable one staged above does not.
+      - name: stage and check the Ubuntu package
+        if: matrix.os_name == 'linux'
+        run: |
+          set -euo pipefail
+          debs=(src-tauri/target/release/bundle/deb/*.deb)
+          [ "${#debs[@]}" -eq 1 ] || { echo "::error::expected one .deb, found ${#debs[@]}"; exit 1; }
+          DEB=out/roves-packmaster_ubuntu.deb
+          cp "${debs[0]}" "$DEB"
+          dpkg-deb --field "$DEB" Package Version Depends
+          x="$RUNNER_TEMP/deb-contents"
+          dpkg-deb -x "$DEB" "$x"
+          bins=$(ls "$x/usr/bin")
+          [ "$bins" = "roves-packmaster" ] || { echo "::error::usr/bin should hold only roves-packmaster, found: $bins"; exit 1; }
+          [ -x "$x/usr/bin/roves-packmaster" ] || { echo "::error::usr/bin/roves-packmaster is not executable"; exit 1; }
+          side="$x/usr/lib/roves-packmaster/roves"
+          [ -x "$side" ] || { echo "::error::the .deb lacks an executable usr/lib/roves-packmaster/roves"; exit 1; }
+          cmp "$side" src-tauri/binaries/roves-x86_64-unknown-linux-gnu
+          # The bundler rewrites one __TAURI_BUNDLE_TYPE_VAR_UNK into ..._DEB in the packaged copy
+          # only (the ..._DEB literal also exists in both, in bundle_type()'s match arms).
+          count() { grep -aoF "$1" "$2" | wc -l; }
+          portable=out/roves-packmaster/roves-packmaster
+          packaged="$x/usr/bin/roves-packmaster"
+          pu=$(count __TAURI_BUNDLE_TYPE_VAR_UNK "$portable"); pd=$(count __TAURI_BUNDLE_TYPE_VAR_DEB "$portable")
+          du=$(count __TAURI_BUNDLE_TYPE_VAR_UNK "$packaged"); dd=$(count __TAURI_BUNDLE_TYPE_VAR_DEB "$packaged")
+          echo "bundle-type markers: portable UNK=$pu DEB=$pd, packaged UNK=$du DEB=$dd"
+          if [ "$pu" -lt 1 ] || [ "$du" -ne $((pu - 1)) ] || [ "$dd" -ne $((pd + 1)) ]; then
+            echo "::error::expected the deb stamp only in the packaged roves-packmaster"; exit 1
+          fi
+          echo "::notice::deb OK: $(dpkg-deb --field "$DEB" Package) with usr/bin/roves-packmaster and usr/lib/roves-packmaster/roves"
+          echo "ASSETS=$ASSETS $DEB" >> "$GITHUB_ENV"
 
       # Retries: the 3 matrix jobs all upload to the same release concurrently, and
       # `gh release upload` occasionally hits a transient conflict — same pattern already
       # confirmed in test.yml's own identical retry loop.
-      - name: upload to the release
+      - name: upload to the draft release
         shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
           for attempt in 1 2 3; do
-            gh release upload "${{ github.ref_name }}" "$ZIP" --clobber && exit 0
+            # $ASSETS is a space-separated list of paths without spaces.
+            gh release upload "${{ github.ref_name }}" $ASSETS --clobber && exit 0
             echo "upload attempt $attempt failed, retrying in $((attempt * 10))s..." >&2
             sleep $((attempt * 10))
           done
           exit 1
+
+  # ── Publish the draft only once every platform's assets are attached ─────────────────────
+  publish:
+    needs: build-and-publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: check the assets and publish the release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TAG="${{ github.ref_name }}"
+          expected="roves-packmaster_linux.zip
+          roves-packmaster_macos.zip
+          roves-packmaster_ubuntu.deb
+          roves-packmaster_windows.exe
+          roves-packmaster_windows.zip"
+          expected=$(printf '%s\n' "$expected" | sed 's/^ *//' | sort)
+          actual=$(gh release view "$TAG" --json assets --jq '.assets[] | select(.size > 0) | .name' | sort)
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::release assets differ from the expected set"
+            diff <(echo "$expected") <(echo "$actual") || true
+            exit 1
+          fi
+          gh release edit "$TAG" --draft=false --latest
+          echo "::notice::published $TAG with $(echo "$actual" | wc -l) assets"

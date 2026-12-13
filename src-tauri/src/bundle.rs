@@ -9,7 +9,7 @@
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 
 use crate::android;
 use crate::installer;
@@ -34,6 +34,30 @@ fn emit_progress(app: &AppHandle, platform: &str, phase: &str, fraction: f64) {
             fraction,
         },
     );
+}
+
+/// Where generated releases go: `release/` next to Packmaster's executable (the portable
+/// zips, and the per-user Windows installer under `%LOCALAPPDATA%`). The installed `.deb`
+/// (`roves_cli::installed_deb()`) always uses `Roves Packmaster/release` in the user's
+/// Documents (else home) folder: its executable is in `/usr/bin`, and `/usr/bin/release` may
+/// even exist and be unwritable, so `create_dir_all` succeeding proves nothing there. The
+/// same per-user folder is the fallback when the folder next to the executable can't be
+/// created.
+fn release_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    if !roves_cli::installed_deb() {
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        let beside = exe
+            .parent()
+            .ok_or_else(|| "executable has no parent directory".to_string())?
+            .join("release");
+        if std::fs::create_dir_all(&beside).is_ok() {
+            return Ok(beside);
+        }
+    }
+    let documents = app.path().document_dir().or_else(|_| app.path().home_dir()).map_err(|e| e.to_string())?;
+    let per_user = documents.join("Roves Packmaster").join("release");
+    std::fs::create_dir_all(&per_user).map_err(|e| format!("creating {}: {e}", per_user.display()))?;
+    Ok(per_user)
 }
 
 /// Real feasibility check ("is this actually distributable") for each requested platform —
@@ -88,13 +112,7 @@ pub async fn generate_release(
     }
     let mcp = settings.plugins.mcp.enabled;
 
-    let exe_dir = std::env::current_exe()
-        .map_err(|e| e.to_string())?
-        .parent()
-        .ok_or_else(|| "executable has no parent directory".to_string())?
-        .to_path_buf();
-    let release_dir = exe_dir.join("release");
-    std::fs::create_dir_all(&release_dir).map_err(|e| e.to_string())?;
+    let release_dir = release_dir(&app)?;
 
     let window_title = (!name.trim().is_empty()).then(|| name.trim().to_string());
     // `package_name` (just the sanitized game name) is what installers use — WiX's

@@ -9,7 +9,7 @@ older are Servo shells with a different layout). The roves-cli sidecar is pinned
 (`src/lib/roves-cli-version.txt`).
 
 A desktop GUI for packaging a web-built game into [Roves](https://github.com/DRincs-Productions/roves)
-distributions — portable binaries for Windows, macOS, and Linux — without needing Rust or
+distributions — portable packages and installers for Windows, macOS, and Linux — without needing Rust or
 Python installed. Point it at your game's built output, choose what to generate, and it
 produces the releases for you.
 
@@ -127,7 +127,10 @@ same as the portable/installable paths above.
 3. **Generate.** Downloads the player package (cached per version/asset after the first
    run), adds your build as its game, and shows real, per-step progress. Opens
    the folder the release was written to when done — a `release/` folder next to wherever
-   Packmaster itself is running from, containing one `<your-game-name>_<platform>.zip` per
+   Packmaster itself is running from (for the installed `.deb`, detected through Tauri's
+   bundle-type stamp, and whenever that folder can't be created: `Roves Packmaster/release`
+   in the user's Documents folder, else home), containing
+   one `<your-game-name>_<platform>.zip` per
    platform (`<name>/` inside on Windows/Linux, the `<name>.app` itself on macOS).
 
 ## Mods and DLC
@@ -209,7 +212,8 @@ Packmaster's executable). To try an unreleased CLI, build it in roves-cli
 ## Testing a build without compiling it yourself
 
 `.github/workflows/test.yml` builds Packmaster (portable output — `--no-bundle` on
-Windows/Linux, `--bundles app` on macOS, mirroring this project's own portable-only scope;
+Windows/Linux, `--bundles app` on macOS; the Windows installer and the `.deb` come only from
+`release.yml`;
 the portable folder holds `roves-packmaster[.exe]` and its `roves[.exe]` sidecar) on every
 push for Windows (macOS and Linux on a manual run, and in every tagged release), and publishes it to a rolling, unversioned ["test"
 release](https://github.com/DRincs-Productions/roves-packmaster/releases/tag/test) — its assets are
@@ -226,6 +230,55 @@ Releases](https://github.com/DRincs-Productions/roves-packmaster/releases) page 
 "test" build above, these target a pinned engine shell version and never change once
 published. Prefer one of these over the "test" build for anything other than trying out a
 change that hasn't shipped yet.
+
+Each release has stable asset names (the wiki's download buttons link them through
+`/releases/latest/download/<name>`):
+
+| Asset | What it is |
+| --- | --- |
+| `roves-packmaster_windows.exe` | Tauri NSIS installer, per user (no admin), into `%LOCALAPPDATA%\Roves Packmaster` |
+| `roves-packmaster_windows.zip` | portable folder: `roves-packmaster.exe` + `roves.exe` |
+| `roves-packmaster_ubuntu.deb` | Tauri deb: `/usr/bin/roves-packmaster`, the sidecar in `/usr/lib/roves-packmaster/roves`, desktop entry, WebKitGTK dependencies; built on Ubuntu 24.04 |
+| `roves-packmaster_linux.zip` | portable folder: `roves-packmaster` + `roves`; built on Ubuntu 24.04 (needs its glibc and WebKitGTK 4.1 or newer) |
+| `roves-packmaster_macos.zip` | `Roves Packmaster.app` (sidecar in `Contents/MacOS`), Apple silicon |
+
+The raw executable is never published alone: `roves_cli::sidecar_path` needs the pinned
+sidecar. NSIS installs `externalBin` next to the main executable as `roves.exe`. The deb
+does not: Tauri's deb bundler would put `externalBin` in `/usr/bin` as the generic
+`roves`, colliding with a roves-cli the user installed, so the Linux release build merges
+`src-tauri/tauri.deb.conf.json` (no `externalBin`, the sidecar as a `deb.files` entry in
+`/usr/lib/roves-packmaster/`) and the app, recognizing its deb install through Tauri's
+bundle-type stamp (`tauri::utils::platform::bundle_type`), runs that copy and writes
+releases to the per-user folder. `release.yml`
+checks the layouts before uploading — a silent install of the NSIS installer into a scratch
+folder (both executables present, `roves.exe` identical to the pinned sidecar) and the
+`.deb`'s extracted contents (only `roves-packmaster` in `usr/bin`, the identical sidecar in
+`usr/lib/roves-packmaster`, the deb stamp in the packaged binary and not in the portable one)
+— and creates the release as a draft: the final `publish` job
+makes it public (and latest) only once all five assets are attached, so the wiki's
+`latest` links never hit a release with missing downloads. Publish the Packmaster release
+before deploying wiki changes that link new asset names.
+
+### Code signing (not configured yet)
+
+No code-signing identity exists for Packmaster today, so Windows SmartScreen reports an
+unknown publisher and macOS Gatekeeper blocks the app as unidentified. What a signed release
+needs:
+
+- **Windows: Authenticode with a timestamp.** Sign the NSIS installer, `roves-packmaster.exe`
+  and, if the signing policy requires every executable, the `roves.exe` sidecar, with a
+  timestamp from the certificate authority's RFC 3161 server so the signature stays valid
+  after the certificate expires. The signature establishes the publisher; SmartScreen's
+  reputation is separate and can still warn about a new or rarely downloaded file.
+- **macOS: Developer ID Application + notarization.** Sign `Roves Packmaster.app` (sidecar
+  included, hardened runtime) with a Developer ID Application certificate, submit it to
+  Apple's notary service and staple the ticket to the app, so Gatekeeper accepts it offline.
+
+The production tag (the next `v*` release, which the wiki's download buttons point at
+through `/releases/latest`) is held until signing is configured: publishing unsigned
+installers as the recommended download would teach users to click past these warnings.
+The signing setup (provider, secrets, `release.yml` steps) is decided when the identity is
+onboarded, not in advance.
 
 ## Recommended IDE Setup
 

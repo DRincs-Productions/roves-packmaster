@@ -112,7 +112,11 @@ without being able to try an option that can't work here.
   Release as `roves-<target-triple>[.exe]`). Tauri bundles it as `bundle.externalBin`
   (`binaries/roves`, i.e. `src-tauri/binaries/roves-<target-triple>[.exe]`, git-ignored) and puts
   it next to Packmaster's executable as `roves[.exe]`, where `roves_cli::sidecar_path` finds it
-  (also in `tauri dev`). `bun run sidecar` (`scripts/fetch-roves-cli.mjs`) downloads it; both
+  (also in `tauri dev`). Exception: the release `.deb` merges `src-tauri/tauri.deb.conf.json`
+  (no `externalBin`, so no generic `/usr/bin/roves`; the sidecar is a `deb.files` entry in
+  `/usr/lib/roves-packmaster/roves`), and the installed deb, recognized by Tauri's bundle-type
+  stamp (`roves_cli::installed_deb`), runs that copy and writes releases to the per-user
+  Documents folder. `bun run sidecar` (`scripts/fetch-roves-cli.mjs`) downloads it; both
   CI workflows run it before `tauri build`, and stage `roves[.exe]` next to the portable
   Windows/Linux executable (the macOS `.app` carries it in `Contents/MacOS`).
 - **One roves-cli pin:** `src/lib/roves-cli-version.txt` (the exact CLI version, no `v`). To
@@ -236,8 +240,11 @@ details. Prefer this over asking whoever's iterating on Packmaster to have a wor
 Rust/Tauri toolchain on hand.
 
 **Cutting a real, versioned release:** `.github/workflows/release.yml` (triggered by pushing
-a `v<major>.<minor>.<patch>` tag) builds and publishes a real Packmaster release — same
-build steps as `test.yml`, but without `PACKMASTER_TEST_BUILD` set, so it targets `shell.rs`'s
+a `v<major>.<minor>.<patch>` tag) builds and publishes a real Packmaster release — the
+`test.yml` build plus the NSIS installer (`roves-packmaster_windows.exe`) and the `.deb`
+(`roves-packmaster_ubuntu.deb`), both checked in CI and attached to a draft that the final
+`publish` job makes public only once all five assets exist (see README), but without
+`PACKMASTER_TEST_BUILD` set, so it targets `shell.rs`'s
 pinned `TARGET_SHELL_VERSION` for a reproducible result, and publishes to a real tagged
 GitHub Release instead of the rolling "test" one. Mirrors the engine repo's own
 `release.yml`/its "Cutting a versioned release" `CLAUDE.md` section — same tag-push trigger,
