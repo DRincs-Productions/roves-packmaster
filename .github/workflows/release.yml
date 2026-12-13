@@ -238,8 +238,11 @@ jobs:
           [ -x "$side" ] || { echo "::error::the .deb lacks an executable usr/lib/roves-packmaster/roves"; exit 1; }
           cmp "$side" src-tauri/binaries/roves-x86_64-unknown-linux-gnu
           # The bundler rewrites one __TAURI_BUNDLE_TYPE_VAR_UNK into ..._DEB in the packaged copy
-          # only (the ..._DEB literal also exists in both, in bundle_type()'s match arms).
-          count() { grep -aoF "$1" "$2" | wc -l; }
+          # only (tauri-utils 2.9.3 platform.rs). bundle_type()'s match arms may or may not keep
+          # the ..._DEB literal as contiguous bytes (the compiler can inline the equal-length
+          # comparisons), so a count can be zero: grep's "no match" (1) is accepted, a read
+          # error (2) still fails, and the checks compare portable against packaged.
+          count() { { grep -aoF "$1" "$2" || [ $? -eq 1 ]; } | wc -l; }
           portable=out/roves-packmaster/roves-packmaster
           packaged="$x/usr/bin/roves-packmaster"
           pu=$(count __TAURI_BUNDLE_TYPE_VAR_UNK "$portable"); pd=$(count __TAURI_BUNDLE_TYPE_VAR_DEB "$portable")
@@ -267,9 +270,12 @@ jobs:
           RPM=out/roves-packmaster_fedora.rpm
           cp "${rpms[0]}" "$RPM"
           portable=out/roves-packmaster/roves-packmaster
-          export PU=$(grep -aoF __TAURI_BUNDLE_TYPE_VAR_UNK "$portable" | wc -l)
-          export PR=$(grep -aoF __TAURI_BUNDLE_TYPE_VAR_RPM "$portable" | wc -l)
-          export CLI_VERSION=$(tr -d '[:space:]' < src/lib/roves-cli-version.txt)
+          # Zero matches are valid (see the Ubuntu step); a grep read error still fails.
+          count() { { grep -aoF "$1" "$2" || [ $? -eq 1 ]; } | wc -l; }
+          PU=$(count __TAURI_BUNDLE_TYPE_VAR_UNK "$portable")
+          PR=$(count __TAURI_BUNDLE_TYPE_VAR_RPM "$portable")
+          CLI_VERSION=$(tr -d '[:space:]' < src/lib/roves-cli-version.txt)
+          export PU PR CLI_VERSION
           docker run --rm -v "$PWD/out:/pkg:ro" -e PU -e PR -e CLI_VERSION fedora:latest bash -c '
             set -euo pipefail
             cat /etc/fedora-release
@@ -286,8 +292,9 @@ jobs:
             [ "$v" = "$CLI_VERSION" ] || { echo "::error::sidecar reports $v, pinned $CLI_VERSION"; exit 1; }
             missing=$(ldd /usr/bin/roves-packmaster | grep "not found" || true)
             [ -z "$missing" ] || { echo "::error::unresolved libraries after dnf install: $missing"; exit 1; }
-            ru=$(grep -aoF __TAURI_BUNDLE_TYPE_VAR_UNK /usr/bin/roves-packmaster | wc -l)
-            rr=$(grep -aoF __TAURI_BUNDLE_TYPE_VAR_RPM /usr/bin/roves-packmaster | wc -l)
+            count() { { grep -aoF "$1" "$2" || [ $? -eq 1 ]; } | wc -l; }
+            ru=$(count __TAURI_BUNDLE_TYPE_VAR_UNK /usr/bin/roves-packmaster)
+            rr=$(count __TAURI_BUNDLE_TYPE_VAR_RPM /usr/bin/roves-packmaster)
             echo "bundle-type markers: portable UNK=$PU RPM=$PR, installed UNK=$ru RPM=$rr"
             if [ "$PU" -lt 1 ] || [ "$ru" -ne $((PU - 1)) ] || [ "$rr" -ne $((PR + 1)) ]; then
               echo "::error::expected the rpm stamp only in the packaged roves-packmaster"; exit 1
