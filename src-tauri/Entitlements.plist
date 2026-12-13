@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Hardened-runtime entitlements for signed macOS releases (tauri.macos-signing.conf.json).
+  Tauri 2 applies bundle.macOS.entitlements to every signed executable, including the roves-cli
+  sidecar, a Node.js single executable application: V8 needs JIT and writable executable memory,
+  the two runtime entitlements of Node's own tools/osx-entitlements.plist. Node's debugging,
+  dyld and library-validation entitlements are left out (get-task-allow fails notarization).
+-->
+<plist version="1.0">
+<dict>
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+</dict>
+</plist>

@@ -27,18 +27,34 @@ name: 'Release'
 #   roves-packmaster_macos.zip    the same .app zipped (kept for older links)
 # The raw executable alone is never published: roves_cli::sidecar_path() needs the sidecar
 # next to it (or, for the installed deb/rpm, in /usr/lib/roves-packmaster).
-# None of these is code-signed yet (no signing identity exists; see README "Code signing"). The release is created as a draft and only published (and marked latest) by
-# the final job once every asset above is attached, so /releases/latest never points at a
-# release with missing downloads.
+# Windows and macOS assets are signed on every tag (README "Code signing"): Azure Artifact
+# Signing (Public Trust, GitHub OIDC) through Tauri's bundle.windows.signCommand, and a
+# Developer ID Application identity with App Store Connect API key notarization on macOS. The
+# credentials live only in the `release` environment (already provisioned: deployment from the
+# `main` branch and `v*.*.*` tags only), which only the signed Windows/macOS jobs enter; a tag without them fails in the build jobs, before anything
+# is published. Linux packages are not signed. The release is created as a draft and only
+# published (and marked latest) by the final job once every asset above is attached, so
+# /releases/latest never points at a release with missing downloads.
 
 # A manual run (workflow_dispatch) is a packaging dry run: the same builds and checks, the
-# packages kept as the `packmaster-release-dry-run-<os>` workflow artifacts; it creates, uploads and
-# publishes nothing.
+# packages kept as the `packmaster-release[-signed]-dry-run-<os>` workflow artifacts; it creates,
+# uploads and publishes nothing. Unsigned by default; the `signed` input signs Windows/macOS
+# exactly as a tag does (it needs the `release` environment, so it runs from `main`).
 on:
   push:
     tags:
       - 'v*.*.*'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      signed:
+        description: 'Sign Windows and macOS like a tagged release (still publishes nothing)'
+        type: boolean
+        default: false
+
+env:
+  # 'true' for tags and signed dry runs. Job-level `environment:` cannot read env, so the
+  # build job repeats this expression there.
+  SIGNED: ${{ github.event_name == 'push' || inputs.signed == true }}
 
 jobs:
   # ── Create (or, on a retried tag, replace) the GitHub Release before the matrix starts ──
@@ -72,6 +88,9 @@ jobs:
           - macOS (Apple silicon): `roves-packmaster_macos.dmg` (the same app also as
             `roves-packmaster_macos.zip`).
 
+          The Windows downloads are signed by DRincs Productions; the macOS app and disk
+          image are signed with its Developer ID and notarized by Apple.
+
           Downloads the engine's own prebuilt shell at first use; doesn't bundle one.
           EOF
 
@@ -92,8 +111,53 @@ jobs:
         os_name: ['windows', 'macos', 'linux']
 
     runs-on: ${{ matrix.os_name == 'windows' && 'windows-latest' || matrix.os_name == 'macos' && 'macos-latest' || 'ubuntu-24.04' }}
+    # Signing credentials (environment variables and secrets, never repository-wide) exist only
+    # in the `release` environment, entered by the Windows and macOS jobs of a signed run; an
+    # empty name runs the job without an environment (Linux, unsigned dry runs). Its OIDC
+    # subject is repo:DRincs-Productions/roves-packmaster:environment:release, the only one
+    # Azure trusts.
+    environment: ${{ matrix.os_name != 'linux' && (github.event_name == 'push' || inputs.signed == true) && 'release' || '' }}
     steps:
       - uses: actions/checkout@v4
+
+      # Fails a signed run before any build when its configuration is incomplete, naming what
+      # is missing. Only presence is tested; no value is printed.
+      - name: check the signing configuration
+        if: env.SIGNED == 'true' && matrix.os_name != 'linux'
+        shell: bash
+        env:
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          ARTIFACT_SIGNING_ENDPOINT: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
+          ARTIFACT_SIGNING_ACCOUNT: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
+          ARTIFACT_SIGNING_CERTIFICATE_PROFILE: ${{ vars.ARTIFACT_SIGNING_CERTIFICATE_PROFILE }}
+          WINDOWS_SIGNING_PUBLISHER: ${{ vars.WINDOWS_SIGNING_PUBLISHER }}
+          APPLE_SIGNING_IDENTITY: ${{ vars.APPLE_SIGNING_IDENTITY }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APPLE_API_KEY_ID: ${{ vars.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ vars.APPLE_API_ISSUER }}
+          HAS_APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE != '' }}
+          HAS_APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD != '' }}
+          HAS_APPLE_API_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY != '' }}
+        run: |
+          missing=()
+          need_var() { [ -n "${!1}" ] || missing+=("variable $1"); }
+          need_secret() { local has="HAS_$1"; [ "${!has}" = true ] || missing+=("secret $1"); }
+          if [ "${{ matrix.os_name }}" = windows ]; then
+            for v in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID ARTIFACT_SIGNING_ENDPOINT \
+                     ARTIFACT_SIGNING_ACCOUNT ARTIFACT_SIGNING_CERTIFICATE_PROFILE WINDOWS_SIGNING_PUBLISHER; do
+              need_var "$v"
+            done
+          else
+            for v in APPLE_SIGNING_IDENTITY APPLE_TEAM_ID APPLE_API_KEY_ID APPLE_API_ISSUER; do need_var "$v"; done
+            for s in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_API_PRIVATE_KEY; do need_secret "$s"; done
+          fi
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::signed ${{ matrix.os_name }} build: the release environment lacks: ${missing[*]} (README \"Code signing\")"
+            exit 1
+          fi
+          echo "::notice::signing configuration present for ${{ matrix.os_name }}"
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
@@ -124,6 +188,91 @@ jobs:
       - name: fetch the roves-cli sidecar
         run: bun run sidecar
 
+      # ── Windows signing (signed runs only) ──────────────────────────────────────────────
+      # Tauri signs the externalBin sidecar in place in src-tauri/binaries (tauri-bundler 2.9.4
+      # bundle.rs sign_binaries_if_needed). Its provenance is the pinned download above, which
+      # checks the reported version; the checks after the build verify the signature, that every
+      # copy is that same signed file and that it still reports the pinned version.
+
+      # The Artifact Signing dlib 1.0.151 targets .NET 10 (its runtimeconfig.json, rollForward Major).
+      - name: set up .NET for the Artifact Signing client
+        if: env.SIGNED == 'true' && matrix.os_name == 'windows'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # GitHub OIDC, no client secret: the federated credential of the Entra app trusts only
+      # this environment's subject. The dlib authenticates through DefaultAzureCredential's
+      # Azure CLI credential, which this login populates.
+      - name: sign in to Azure (OIDC)
+        if: env.SIGNED == 'true' && matrix.os_name == 'windows'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Microsoft's documented SignTool integration (learn.microsoft.com/azure/artifact-signing/
+      # how-to-signing-integrations): signtool from Microsoft.Windows.SDK.BuildTools, the
+      # Microsoft.ArtifactSigning.Client dlib and a metadata.json, at pinned NuGet versions.
+      # The resulting command becomes Tauri's bundle.windows.signCommand (object form, `%1` =
+      # the file), merged with --config: Tauri runs it for the sidecar, the NSIS plugin DLLs,
+      # the main executable it packs, the uninstaller (!uninstfinalize) and the setup exe.
+      - name: prepare Windows signing
+        if: env.SIGNED == 'true' && matrix.os_name == 'windows'
+        shell: pwsh
+        env:
+          ARTIFACT_SIGNING_ENDPOINT: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
+          ARTIFACT_SIGNING_ACCOUNT: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
+          ARTIFACT_SIGNING_CERTIFICATE_PROFILE: ${{ vars.ARTIFACT_SIGNING_CERTIFICATE_PROFILE }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tools = Join-Path $env:RUNNER_TEMP "signing-tools"
+          nuget install Microsoft.Windows.SDK.BuildTools -Version 10.0.28000.3231 -OutputDirectory $tools -NonInteractive
+          if ($LASTEXITCODE -ne 0) { throw "nuget install Microsoft.Windows.SDK.BuildTools failed" }
+          nuget install Microsoft.ArtifactSigning.Client -Version 1.0.151 -OutputDirectory $tools -NonInteractive
+          if ($LASTEXITCODE -ne 0) { throw "nuget install Microsoft.ArtifactSigning.Client failed" }
+          $signtool = Join-Path $tools "Microsoft.Windows.SDK.BuildTools.10.0.28000.3231/bin/10.0.28000.0/x64/signtool.exe"
+          $dlib = Join-Path $tools "Microsoft.ArtifactSigning.Client.1.0.151/bin/x64/Azure.CodeSigning.Dlib.dll"
+          foreach ($f in $signtool, $dlib) { if (-not (Test-Path $f)) { throw "missing $f" } }
+          $metadata = Join-Path $env:RUNNER_TEMP "artifact-signing-metadata.json"
+          # Only the Azure CLI credential from the login above; the others would be probed first.
+          @{
+            Endpoint = $env:ARTIFACT_SIGNING_ENDPOINT
+            CodeSigningAccountName = $env:ARTIFACT_SIGNING_ACCOUNT
+            CertificateProfileName = $env:ARTIFACT_SIGNING_CERTIFICATE_PROFILE
+            CorrelationId = "roves-packmaster-$env:GITHUB_RUN_ID"
+            ExcludeCredentials = @(
+              "ManagedIdentityCredential", "WorkloadIdentityCredential", "SharedTokenCacheCredential",
+              "VisualStudioCredential", "VisualStudioCodeCredential", "AzurePowerShellCredential",
+              "AzureDeveloperCliCredential", "InteractiveBrowserCredential"
+            )
+          } | ConvertTo-Json | Out-File -Encoding utf8 $metadata
+          $config = Join-Path $env:RUNNER_TEMP "tauri-windows-signing.json"
+          @{ bundle = @{ windows = @{ signCommand = @{
+            cmd = (Resolve-Path $signtool).Path
+            args = @("sign", "/v", "/fd", "SHA256", "/tr", "http://timestamp.acs.microsoft.com", "/td", "SHA256",
+                     "/dlib", (Resolve-Path $dlib).Path, "/dmdf", $metadata, "%1")
+          } } } } | ConvertTo-Json -Depth 6 | Out-File -Encoding utf8 $config
+          echo "SIGNTOOL=$((Resolve-Path $signtool).Path)" >> $env:GITHUB_ENV
+          echo "TAURI_SIGNING_CONFIG=$config" >> $env:GITHUB_ENV
+
+      # ── macOS signing (signed runs only) ────────────────────────────────────────────────
+      # Tauri imports APPLE_CERTIFICATE into a temporary keychain itself; notarization uses the
+      # team API key (APPLE_API_KEY = key ID, APPLE_API_ISSUER, APPLE_API_KEY_PATH), written to
+      # the runner's temp folder and removed at the end of the job.
+      - name: prepare macOS signing
+        if: env.SIGNED == 'true' && matrix.os_name == 'macos'
+        env:
+          APPLE_API_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+          APPLE_API_KEY_ID: ${{ vars.APPLE_API_KEY_ID }}
+        run: |
+          set -euo pipefail
+          key="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY_ID}.p8"
+          (umask 077; printf '%s\n' "$APPLE_API_PRIVATE_KEY" > "$key")
+          echo "APPLE_API_KEY_PATH=$key" >> "$GITHUB_ENV"
+          echo "TAURI_SIGNING_CONFIG=src-tauri/tauri.macos-signing.conf.json" >> "$GITHUB_ENV"
+
       # rustup ships preinstalled on all 3 GitHub-hosted runner images; no pinned toolchain
       # here (unlike the main engine repo) so the default stable channel is used as-is. No
       # PACKMASTER_TEST_BUILD here (unlike test.yml) — this targets shell.rs's pinned
@@ -139,16 +288,38 @@ jobs:
       # file; rpm: the rpm crate's inherited permissions), hence the chmod. One `tauri build`
       # makes both packages: the bundler stamps the binary per package type and restores it in
       # between. On macOS the DMG reuses the .app bundled in the same run.
+      # Signed runs merge TAURI_SIGNING_CONFIG (prepared above). On macOS the bundler then signs
+      # the sidecar, the executable and the .app (hardened runtime, the entitlements of
+      # tauri.macos-signing.conf.json), notarizes and staples the .app, builds the DMG from that
+      # stapled .app and signs the DMG; it does not notarize the DMG (done below). Without an
+      # identity it signs nothing, so unsigned runs keep the previous output.
       - name: build Packmaster
         shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ env.SIGNED == 'true' && matrix.os_name == 'macos' && secrets.APPLE_CERTIFICATE || '' }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ env.SIGNED == 'true' && matrix.os_name == 'macos' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
+          APPLE_SIGNING_IDENTITY: ${{ env.SIGNED == 'true' && matrix.os_name == 'macos' && vars.APPLE_SIGNING_IDENTITY || '' }}
+          APPLE_API_KEY: ${{ env.SIGNED == 'true' && matrix.os_name == 'macos' && vars.APPLE_API_KEY_ID || '' }}
+          APPLE_API_ISSUER: ${{ env.SIGNED == 'true' && matrix.os_name == 'macos' && vars.APPLE_API_ISSUER || '' }}
         run: |
+          signing=()
+          if [ "$SIGNED" = true ] && [ "${{ matrix.os_name }}" != linux ]; then
+            signing=(--config "$TAURI_SIGNING_CONFIG")
+          else
+            # tauri-bundler 2.9.4 (sign.rs keychain()) imports a certificate whenever
+            # APPLE_CERTIFICATE and APPLE_CERTIFICATE_PASSWORD are set, even empty: unsigned
+            # runs remove every Apple signing/notarization variable before Tauri starts.
+            unset APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY \
+              APPLE_API_KEY APPLE_API_ISSUER APPLE_API_KEY_PATH APPLE_ID APPLE_PASSWORD \
+              APPLE_TEAM_ID APPLE_PROVIDER_SHORT_NAME
+          fi
           case "${{ matrix.os_name }}" in
-            windows) bun run tauri build --bundles nsis ;;
+            windows) bun run tauri build --bundles nsis "${signing[@]}" ;;
             linux)
               chmod +x src-tauri/binaries/roves-x86_64-unknown-linux-gnu
               bun run tauri build --bundles deb,rpm --config src-tauri/tauri.linux-packages.conf.json
               ;;
-            macos) bun run tauri build --bundles app,dmg ;;
+            macos) bun run tauri build --bundles app,dmg "${signing[@]}" ;;
           esac
 
       - name: stage build output
@@ -167,7 +338,8 @@ jobs:
               chmod +x out/roves-packmaster/roves
               ;;
             macos)
-              cp -r "src-tauri/target/release/bundle/macos/Roves Packmaster.app" out/roves-packmaster/
+              # ditto keeps the bundle's signature, stapled ticket and metadata intact.
+              ditto "src-tauri/target/release/bundle/macos/Roves Packmaster.app" "out/roves-packmaster/Roves Packmaster.app"
               ;;
           esac
           if [ -z "$(ls -A out/roves-packmaster)" ]; then
@@ -176,12 +348,35 @@ jobs:
             exit 1
           fi
 
-      - name: zip bundle (Linux/macOS)
-        if: matrix.os_name != 'windows'
+      # Tauri restores the unsigned, unstamped main executable in target/release after bundling
+      # (tauri-bundler 2.9.4 bundle.rs), so the portable copy is signed here with the same
+      # signCommand; its roves.exe is the sidecar Tauri already signed in src-tauri/binaries.
+      - name: sign the portable Windows executable
+        if: env.SIGNED == 'true' && matrix.os_name == 'windows'
+        shell: pwsh
+        run: |
+          $sign = (Get-Content $env:TAURI_SIGNING_CONFIG -Raw | ConvertFrom-Json).bundle.windows.signCommand
+          $target = (Resolve-Path out/roves-packmaster/roves-packmaster.exe).Path
+          $signArgs = @($sign.args | ForEach-Object { if ($_ -eq "%1") { $target } else { $_ } })
+          & $sign.cmd @signArgs
+          if ($LASTEXITCODE -ne 0) { throw "signing the portable roves-packmaster.exe failed ($LASTEXITCODE)" }
+
+      - name: zip bundle (Linux)
+        if: matrix.os_name == 'linux'
         run: |
           ZIP="roves-packmaster_${{ matrix.os_name }}.zip"
           cd out
           zip -r "$ZIP" roves-packmaster
+          echo "ASSETS=out/$ZIP" >> "$GITHUB_ENV"
+
+      # Same layout as before (roves-packmaster/Roves Packmaster.app); ditto is Apple's archiver
+      # for bundles and keeps the signature and stapled ticket.
+      - name: zip bundle (macOS)
+        if: matrix.os_name == 'macos'
+        run: |
+          ZIP="roves-packmaster_macos.zip"
+          cd out
+          ditto -c -k --keepParent roves-packmaster "$ZIP"
           echo "ASSETS=out/$ZIP" >> "$GITHUB_ENV"
 
       - name: zip bundle (Windows)
@@ -195,9 +390,15 @@ jobs:
       # The installer under its stable name, then a real silent install (per-user, no UAC) into
       # a scratch folder: the sidecar must land next to roves-packmaster.exe, byte for byte
       # the pinned roves-cli executable. /S without /R does not start the app afterwards.
+      # Signed runs: the installed sidecar is the copy Tauri signed (identical to the portable
+      # one) and still reports the pinned version; the setup exe and every installed and
+      # portable executable carry a valid, timestamped signature whose signer is
+      # WINDOWS_SIGNING_PUBLISHER.
       - name: stage and check the Windows installer
         if: matrix.os_name == 'windows'
         shell: pwsh
+        env:
+          WINDOWS_SIGNING_PUBLISHER: ${{ vars.WINDOWS_SIGNING_PUBLISHER }}
         run: |
           $setup = @(Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe)
           if ($setup.Count -ne 1) { throw "expected one NSIS installer, found $($setup.Count)" }
@@ -210,8 +411,29 @@ jobs:
             if (-not (Test-Path (Join-Path $dir $f))) { throw "installed folder lacks $f" }
           }
           $installed = (Get-FileHash (Join-Path $dir "roves.exe")).Hash
-          $pinned = (Get-FileHash src-tauri/binaries/roves-x86_64-pc-windows-msvc.exe).Hash
-          if ($installed -ne $pinned) { throw "installed roves.exe differs from the pinned sidecar" }
+          $staged = (Get-FileHash src-tauri/binaries/roves-x86_64-pc-windows-msvc.exe).Hash
+          if ($installed -ne $staged) { throw "installed roves.exe differs from the staged sidecar" }
+          if ($env:SIGNED -eq "true") {
+            if ((Get-FileHash out/roves-packmaster/roves.exe).Hash -ne $installed) { throw "portable roves.exe differs from the installed one" }
+            $cliVersion = (Get-Content src/lib/roves-cli-version.txt -Raw).Trim()
+            $reported = (& (Join-Path $dir "roves.exe") --version | Out-String).Trim()
+            if ($reported -ne $cliVersion) { throw "installed roves.exe reports '$reported', pinned $cliVersion" }
+            $files = @($exe, "out/roves-packmaster/roves-packmaster.exe", "out/roves-packmaster/roves.exe") +
+              @("roves-packmaster.exe", "roves.exe", "uninstall.exe" | ForEach-Object { Join-Path $dir $_ })
+            foreach ($f in $files) {
+              & $env:SIGNTOOL verify /pa /q $f
+              if ($LASTEXITCODE -ne 0) { throw "signtool verify /pa failed for $f" }
+              $sig = Get-AuthenticodeSignature $f
+              if ($sig.Status -ne "Valid") { throw "$f signature status: $($sig.Status)" }
+              $signer = $sig.SignerCertificate.GetNameInfo([System.Security.Cryptography.X509Certificates.X509NameType]::SimpleName, $false)
+              if ($signer -ne $env:WINDOWS_SIGNING_PUBLISHER) { throw "$f is signed by '$signer', expected '$env:WINDOWS_SIGNING_PUBLISHER'" }
+              if (-not $sig.TimeStamperCertificate) { throw "$f signature has no timestamp" }
+            }
+            Write-Output "::notice::Windows signatures OK ($env:WINDOWS_SIGNING_PUBLISHER, timestamped): $($files.Count) files"
+          } else {
+            # Unsigned runs: Tauri does not touch the sidecar, so the staged copy is the pinned one.
+            if ((Get-FileHash out/roves-packmaster/roves.exe).Hash -ne $installed) { throw "portable roves.exe differs from the pinned sidecar" }
+          }
           Write-Output "::notice::NSIS installer OK: $((Get-ChildItem $dir).Name -join ', ')"
           echo "ASSETS=$env:ASSETS $exe" >> $env:GITHUB_ENV
 
@@ -303,16 +525,50 @@ jobs:
           echo "::notice::rpm OK: installed with dnf on Fedora, sidecar roves-cli $CLI_VERSION"
           echo "ASSETS=$ASSETS $RPM" >> "$GITHUB_ENV"
 
-      # The DMG under its stable name, mounted read-only: the .app with its executable and the
-      # sidecar identical to the pinned roves-cli executable, plus the Applications link.
-      - name: stage and check the macOS disk image
-        if: matrix.os_name == 'macos'
+      # Signed runs: Tauri signed the DMG but notarizes only the .app inside it, so the DMG
+      # under its stable name is submitted with notarytool (the same team API key) and stapled
+      # here, before the checks below.
+      - name: notarize and staple the macOS disk image
+        if: env.SIGNED == 'true' && matrix.os_name == 'macos'
+        env:
+          APPLE_API_KEY_ID: ${{ vars.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ vars.APPLE_API_ISSUER }}
         run: |
           set -euo pipefail
           dmgs=(src-tauri/target/release/bundle/dmg/*.dmg)
           [ "${#dmgs[@]}" -eq 1 ] || { echo "::error::expected one .dmg, found ${#dmgs[@]}"; exit 1; }
           DMG=out/roves-packmaster_macos.dmg
           cp "${dmgs[0]}" "$DMG"
+          result=$(xcrun notarytool submit "$DMG" --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY_ID" \
+            --issuer "$APPLE_API_ISSUER" --wait --output-format json)
+          status=$(jq -r .status <<<"$result")
+          id=$(jq -r .id <<<"$result")
+          if [ "$status" != Accepted ]; then
+            echo "::error::DMG notarization $id ended as '$status'"
+            xcrun notarytool log "$id" --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER" || true
+            exit 1
+          fi
+          xcrun stapler staple -v "$DMG"
+          echo "::notice::DMG notarized ($id) and stapled"
+
+      # The DMG under its stable name, mounted read-only: the .app with its executable and the
+      # sidecar identical to the pinned roves-cli executable, plus the Applications link.
+      # Signed runs: the DMG, the .app (DMG and zip copies) and the sidecar carry a valid
+      # Developer ID signature of APPLE_SIGNING_IDENTITY / APPLE_TEAM_ID, the hardened runtime,
+      # and stapled tickets Gatekeeper accepts; the sidecar is the same signed file in the DMG
+      # and the zip and still reports the pinned version.
+      - name: stage and check the macOS disk image
+        if: matrix.os_name == 'macos'
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ vars.APPLE_SIGNING_IDENTITY }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          dmgs=(src-tauri/target/release/bundle/dmg/*.dmg)
+          [ "${#dmgs[@]}" -eq 1 ] || { echo "::error::expected one .dmg, found ${#dmgs[@]}"; exit 1; }
+          DMG=out/roves-packmaster_macos.dmg
+          # Signed runs already staged (and stapled) it in the step above.
+          [ "$SIGNED" = true ] || cp "${dmgs[0]}" "$DMG"
           hdiutil verify "$DMG"
           mnt="$RUNNER_TEMP/packmaster-dmg"
           mkdir -p "$mnt"
@@ -321,7 +577,44 @@ jobs:
           app="$mnt/Roves Packmaster.app/Contents/MacOS"
           [ -x "$app/roves-packmaster" ] || { echo "::error::the DMG app lacks Contents/MacOS/roves-packmaster"; exit 1; }
           [ -x "$app/roves" ] || { echo "::error::the DMG app lacks the Contents/MacOS/roves sidecar"; exit 1; }
-          cmp "$app/roves" src-tauri/binaries/roves-aarch64-apple-darwin
+          pinned=src-tauri/binaries/roves-aarch64-apple-darwin
+          if [ "$SIGNED" = true ]; then
+            # codesign prints its details on stderr.
+            signer() {
+              local info; info=$(codesign -dvv "$1" 2>&1)
+              grep -qxF "Authority=$APPLE_SIGNING_IDENTITY" <<<"$info" || { echo "::error::$1 is not signed by $APPLE_SIGNING_IDENTITY"; exit 1; }
+              grep -qxF "TeamIdentifier=$APPLE_TEAM_ID" <<<"$info" || { echo "::error::$1 is not signed by team $APPLE_TEAM_ID"; exit 1; }
+            }
+            runtime() {
+              local info; info=$(codesign -dv "$1" 2>&1)
+              grep -q 'flags=.*(runtime)' <<<"$info" || { echo "::error::$1 lacks the hardened runtime"; exit 1; }
+            }
+            codesign --verify --strict -vv "$DMG"
+            signer "$DMG"
+            xcrun stapler validate "$DMG"
+            spctl --assess --type open --context context:primary-signature -vv "$DMG"
+            zipped="$RUNNER_TEMP/packmaster-zip"
+            rm -rf "$zipped"; mkdir -p "$zipped"
+            ditto -x -k out/roves-packmaster_macos.zip "$zipped"
+            for bundle in "$mnt/Roves Packmaster.app" "$zipped/roves-packmaster/Roves Packmaster.app"; do
+              codesign --verify --deep --strict -vv "$bundle"
+              signer "$bundle"
+              xcrun stapler validate "$bundle"
+              spctl --assess --type execute -vv "$bundle"
+              for exe in roves-packmaster roves; do
+                codesign --verify --strict -vv "$bundle/Contents/MacOS/$exe"
+                signer "$bundle/Contents/MacOS/$exe"
+                runtime "$bundle/Contents/MacOS/$exe"
+              done
+            done
+            cmp "$app/roves" "$zipped/roves-packmaster/Roves Packmaster.app/Contents/MacOS/roves"
+            v=$("$app/roves" --version)
+            cli=$(tr -d '[:space:]' < src/lib/roves-cli-version.txt)
+            [ "$v" = "$cli" ] || { echo "::error::the signed sidecar reports $v, pinned $cli"; exit 1; }
+            echo "::notice::macOS signatures OK: $APPLE_SIGNING_IDENTITY, notarized and stapled (DMG and app), sidecar roves-cli $v"
+          else
+            cmp "$app/roves" "$pinned"
+          fi
           [ -L "$mnt/Applications" ] || { echo "::error::the DMG lacks the Applications link"; exit 1; }
           echo "::notice::dmg OK: $(ls "$mnt" | tr '\n' ' ')"
           echo "ASSETS=$ASSETS $DMG" >> "$GITHUB_ENV"
@@ -348,9 +641,13 @@ jobs:
         if: github.event_name != 'push'
         uses: actions/upload-artifact@v4
         with:
-          name: packmaster-release-dry-run-${{ matrix.os_name }}
+          name: packmaster-release${{ env.SIGNED == 'true' && '-signed' || '' }}-dry-run-${{ matrix.os_name }}
           path: out/roves-packmaster_*
           if-no-files-found: error
+
+      - name: remove the App Store Connect API key
+        if: always() && env.SIGNED == 'true' && matrix.os_name == 'macos'
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8
 
   # ── Publish the draft only once every platform's assets are attached ─────────────────────
   publish:

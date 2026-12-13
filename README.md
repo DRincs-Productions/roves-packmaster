@@ -232,7 +232,8 @@ published. Prefer one of these over the "test" build for anything other than try
 change that hasn't shipped yet.
 
 Each release has stable asset names (the wiki's download buttons link them through
-`/releases/latest/download/<name>`):
+`/releases/latest/download/<name>`). The Windows and macOS assets are signed (see "Code
+signing" below):
 
 | Asset | What it is |
 | --- | --- |
@@ -277,29 +278,105 @@ makes it public (and latest) only once all seven assets are attached, so the wik
 before deploying wiki changes that link new asset names.
 
 A manual run of `release.yml` (*Run workflow*, `workflow_dispatch`) is a packaging dry run:
-the same builds and checks on all three platforms, the packages kept as the
-`packmaster-release-dry-run-<os>` workflow artifacts; it creates, uploads and publishes nothing.
+the same builds and checks on all three platforms, the packages kept as workflow artifacts;
+it creates, uploads and publishes nothing. By default it is unsigned
+(`packmaster-release-dry-run-<os>`, no credentials needed). With the **signed** input checked
+it signs and verifies Windows and macOS exactly as a tag does
+(`packmaster-release-signed-dry-run-<os>`); run it from `main`, the branch the signing
+environment admits.
 
-### Code signing (not configured yet)
+### Code signing
 
-No code-signing identity exists for Packmaster today, so Windows SmartScreen reports an
-unknown publisher and macOS Gatekeeper blocks the app as unidentified. What a signed release
-needs:
+Publisher: **DRincs Productions**. Every tag signs the Windows and macOS assets, and a tag
+whose signing configuration is missing fails in its build jobs, before the draft release is
+published. Linux packages are not signed. Tooling is Tauri's own bundler (CLI 2.11.4,
+tauri-bundler 2.9.4, checked against its sources) plus Microsoft's and Apple's official
+tools; nothing is added to the app at runtime.
 
-- **Windows: Authenticode with a timestamp.** Sign the NSIS installer, `roves-packmaster.exe`
-  and, if the signing policy requires every executable, the `roves.exe` sidecar, with a
-  timestamp from the certificate authority's RFC 3161 server so the signature stays valid
-  after the certificate expires. The signature establishes the publisher; SmartScreen's
-  reputation is separate and can still warn about a new or rarely downloaded file.
-- **macOS: Developer ID Application + notarization.** Sign `Roves Packmaster.app` (sidecar
-  included, hardened runtime) with a Developer ID Application certificate, submit it to
-  Apple's notary service and staple the ticket to the app, so Gatekeeper accepts it offline.
+**Windows (Azure Artifact Signing, Public Trust).** `release.yml` installs SignTool
+(`Microsoft.Windows.SDK.BuildTools` 10.0.28000.3231) and the Artifact Signing dlib
+(`Microsoft.ArtifactSigning.Client` 1.0.151, .NET 10) from NuGet, signs in to Azure with
+GitHub OIDC (`azure/login`, no client secret) and passes Microsoft's SignTool command
+(`/fd SHA256 /tr http://timestamp.acs.microsoft.com /td SHA256 /dlib … /dmdf …`) to Tauri as
+`bundle.windows.signCommand` through a generated `--config` file. Tauri then signs the
+`roves.exe` sidecar in place in `src-tauri/binaries`, the NSIS plugin DLLs, the
+`roves-packmaster.exe` it installs, the uninstaller and the setup exe. Tauri restores the
+unsigned executable in `target/release` afterwards, so the workflow signs the portable copy
+with the same command. Checks: a silent install, then `signtool verify /pa` and a valid,
+timestamped signature whose signer name is `WINDOWS_SIGNING_PUBLISHER` on the setup exe, the
+three installed executables and the two portable ones; the installed, portable and staged
+sidecars identical, reporting the pinned roves-cli version. The sidecar's provenance is the
+pinned roves-cli release download (`bun run sidecar`, which checks the version it reports),
+signed in place by Tauri.
+Artifact Signing certificates last three days, hence the mandatory timestamp. The signature
+establishes the publisher; SmartScreen reputation is separate and can still warn about a new
+or rarely downloaded file.
 
-The production tag (the next `v*` release, which the wiki's download buttons point at
-through `/releases/latest`) is held until signing is configured: publishing unsigned
-installers as the recommended download would teach users to click past these warnings.
-The signing setup (provider, secrets, `release.yml` steps) is decided when the identity is
-onboarded, not in advance.
+**macOS (Developer ID Application + notarization).** The build merges
+`src-tauri/tauri.macos-signing.conf.json` (hardened runtime, `src-tauri/Entitlements.plist`)
+and gives Tauri the certificate and the team API key through its environment variables:
+Tauri imports the certificate into a temporary keychain, signs the sidecar, the executable and
+`Roves Packmaster.app`, notarizes and staples the app with `notarytool`, builds the DMG from
+that app and signs the DMG. Tauri applies the entitlements to every executable; the
+`roves` sidecar is a Node.js single executable application and needs
+`com.apple.security.cs.allow-jit` and `allow-unsigned-executable-memory` under the hardened
+runtime (the runtime entitlements of Node's own build). Tauri does not notarize the DMG, so the
+workflow submits it (`xcrun notarytool submit --wait`, failing unless `Accepted`) and staples
+it. Checks: `codesign --verify --strict` (`--deep` for the app), the expected `Authority` and
+`TeamIdentifier`, the hardened runtime on both executables, `stapler validate` and `spctl` on
+the DMG and on the app both inside the DMG and inside the zip (made with `ditto`, the same
+stapled app); the signed sidecar identical in the DMG and the zip and reporting the pinned
+roves-cli version.
+
+#### Provisioning (maintainers)
+
+1. **GitHub environment.** `release` (*Settings → Environments*) is already provisioned, with
+   deployment branches and tags restricted to the branch `main` and the tag rule `v*.*.*`.
+   Keep every value below in this environment, never as repository-wide variables or
+   secrets: only the Windows and macOS jobs of a signed run enter it.
+2. **Azure Artifact Signing.** Create an Artifact Signing account and complete Public Trust
+   identity validation for the legal entity *DRincs Productions* (business registration
+   documents and the domain, reviewed by Microsoft; eligible countries are listed in its
+   quickstart), then a Public Trust certificate profile. Register an Entra ID application,
+   add a federated credential with issuer `https://token.actions.githubusercontent.com`,
+   subject `repo:DRincs-Productions/roves-packmaster:environment:release` and
+   audience `api://AzureADTokenExchange`, and grant it the *Artifact Signing Certificate
+   Profile Signer* role on the certificate profile (or the account). The endpoint is the one of
+   the account's region, e.g. `https://weu.codesigning.azure.net`.
+3. **Apple.** In the Apple Developer account of *DRincs Productions*, create a *Developer ID
+   Application* certificate and export it with its private key as a password-protected
+   `.p12`. In App Store Connect (*Users and Access → Integrations → Team Keys*) create a team
+   API key with the *Developer* role and download its `.p8` (downloadable once).
+
+Environment **variables** (not secret):
+
+| Name | Value |
+| --- | --- |
+| `AZURE_CLIENT_ID` | the Entra application (client) ID |
+| `AZURE_TENANT_ID` | the Entra tenant ID |
+| `AZURE_SUBSCRIPTION_ID` | the subscription holding the Artifact Signing account |
+| `ARTIFACT_SIGNING_ENDPOINT` | the account's regional endpoint, e.g. `https://weu.codesigning.azure.net` |
+| `ARTIFACT_SIGNING_ACCOUNT` | the Artifact Signing account name |
+| `ARTIFACT_SIGNING_CERTIFICATE_PROFILE` | the Public Trust certificate profile name |
+| `WINDOWS_SIGNING_PUBLISHER` | the certificate's subject common name, expected `DRincs Productions` |
+| `APPLE_SIGNING_IDENTITY` | `Developer ID Application: DRincs Productions (<TEAM ID>)`, exactly as `security find-identity` shows it |
+| `APPLE_TEAM_ID` | the 10-character team ID |
+| `APPLE_API_KEY_ID` | the App Store Connect key ID |
+| `APPLE_API_ISSUER` | the App Store Connect issuer ID (UUID) |
+
+Environment **secrets**:
+
+| Name | Value |
+| --- | --- |
+| `APPLE_CERTIFICATE` | the `.p12` file, base64-encoded (`base64 -i cert.p12`) |
+| `APPLE_CERTIFICATE_PASSWORD` | the `.p12` password |
+| `APPLE_API_PRIVATE_KEY` | the full text of the `.p8` file |
+
+Then run `release.yml` manually from `main` with **signed** checked and check the
+`packmaster-release-signed-dry-run-<os>` artifacts before cutting the first signed tag. The
+first check step of each signed job lists any missing name without printing values. Secrets
+reach only the steps that need them; the `.p8` is written to the runner's temp folder and
+removed at the end of the job.
 
 ## Recommended IDE Setup
 

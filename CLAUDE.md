@@ -246,7 +246,11 @@ a `v<major>.<minor>.<patch>` tag) builds and publishes a real Packmaster release
 (`roves-packmaster_ubuntu.deb`), the `.rpm` (`roves-packmaster_fedora.rpm`, installed with dnf
 in a Fedora container) and the DMG (`roves-packmaster_macos.dmg`, mounted read-only), all
 checked in CI and attached to a draft that the final `publish` job makes public only once all
-seven assets exist (see README; a manual run is a dry run that publishes nothing), but without
+seven assets exist (see README; a manual run is a dry run that publishes nothing, unsigned
+unless its `signed` input is checked). Tags always sign the Windows assets (Azure Artifact
+Signing via Tauri's `signCommand`) and the macOS ones (Developer ID + notarization), with
+credentials only in the `release` environment (`main` and `v*.*.*` tags only) — README "Code signing"
+lists the exact names; Linux is not signed. It is built without
 `PACKMASTER_TEST_BUILD` set, so it targets `shell.rs`'s
 pinned `TARGET_SHELL_VERSION` for a reproducible result, and publishes to a real tagged
 GitHub Release instead of the rolling "test" one. Mirrors the engine repo's own

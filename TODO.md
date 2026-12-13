@@ -144,6 +144,23 @@ posizionamento (es. un footer globale, la sezione impostazioni/informazioni, o u
 a dove già si punta a `ROVES_RELEASES_URL` in `src/lib/shell-version.ts`) — non il contenuto
 del link stesso, che è lo stesso URL condiviso sopra.
 
+## 5. Firma ufficiale delle release (Windows e macOS)
+
+**Stato: CI pronta (2026-12-13), credenziali non ancora create.** `release.yml` firma su ogni
+tag Windows (Azure Artifact Signing, Public Trust, OIDC) e macOS (Developer ID + notarizzazione
+con chiave API di team), editore *DRincs Productions*; un tag senza configurazione fallisce prima
+della pubblicazione. Da fare, nell'ordine:
+
+1. aggiungere all'environment `release` (già creato: branch `main` e tag `v*.*.*`) le
+   variabili/segreti elencati nel README ("Code signing" → "Provisioning");
+2. eseguire `release.yml` a mano da `main` con **signed** e provare gli artifact
+   `packmaster-release-signed-dry-run-*` su Windows e macOS reali (SmartScreen, Gatekeeper,
+   avvio del sidecar `roves` nell'app firmata);
+3. solo dopo il primo tag firmato, aggiornare la wiki (`content/docs/packmaster.mdx`,
+   tabella "Install Packmaster": editore firmato, avviso SmartScreen per reputazione).
+
+---
+
 ## Note
 
 - **2026-09-01 — differenza tra le due icone attuali (chiarimento, non un problema):**
