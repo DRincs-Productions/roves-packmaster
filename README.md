@@ -127,7 +127,7 @@ same as the portable/installable paths above.
 3. **Generate.** Downloads the player package (cached per version/asset after the first
    run), adds your build as its game, and shows real, per-step progress. Opens
    the folder the release was written to when done — a `release/` folder next to wherever
-   Packmaster itself is running from (for the installed `.deb`, detected through Tauri's
+   Packmaster itself is running from (for the installed `.deb` or `.rpm`, detected through Tauri's
    bundle-type stamp, and whenever that folder can't be created: `Roves Packmaster/release`
    in the user's Documents folder, else home), containing
    one `<your-game-name>_<platform>.zip` per
@@ -212,7 +212,7 @@ Packmaster's executable). To try an unreleased CLI, build it in roves-cli
 ## Testing a build without compiling it yourself
 
 `.github/workflows/test.yml` builds Packmaster (portable output — `--no-bundle` on
-Windows/Linux, `--bundles app` on macOS; the Windows installer and the `.deb` come only from
+Windows/Linux, `--bundles app` on macOS; the Windows installer, the `.deb`, the `.rpm` and the DMG come only from
 `release.yml`;
 the portable folder holds `roves-packmaster[.exe]` and its `roves[.exe]` sidecar) on every
 push for Windows (macOS and Linux on a manual run, and in every tagged release), and publishes it to a rolling, unversioned ["test"
@@ -239,25 +239,46 @@ Each release has stable asset names (the wiki's download buttons link them throu
 | `roves-packmaster_windows.exe` | Tauri NSIS installer, per user (no admin), into `%LOCALAPPDATA%\Roves Packmaster` |
 | `roves-packmaster_windows.zip` | portable folder: `roves-packmaster.exe` + `roves.exe` |
 | `roves-packmaster_ubuntu.deb` | Tauri deb: `/usr/bin/roves-packmaster`, the sidecar in `/usr/lib/roves-packmaster/roves`, desktop entry, WebKitGTK dependencies; built on Ubuntu 24.04 |
+| `roves-packmaster_fedora.rpm` | Tauri rpm from the same build, same layout; requires `libwebkit2gtk-4.1.so.0()(64bit)` and `libgtk-3.so.0()(64bit)` (Fedora's `webkit2gtk4.1` and `gtk3`) |
 | `roves-packmaster_linux.zip` | portable folder: `roves-packmaster` + `roves`; built on Ubuntu 24.04 (needs its glibc and WebKitGTK 4.1 or newer) |
-| `roves-packmaster_macos.zip` | `Roves Packmaster.app` (sidecar in `Contents/MacOS`), Apple silicon |
+| `roves-packmaster_macos.dmg` | Tauri disk image: `Roves Packmaster.app` (sidecar in `Contents/MacOS`) and an *Applications* link, Apple silicon |
+| `roves-packmaster_macos.zip` | the same `Roves Packmaster.app`, zipped; kept so older links keep working |
 
 The raw executable is never published alone: `roves_cli::sidecar_path` needs the pinned
 sidecar. NSIS installs `externalBin` next to the main executable as `roves.exe`. The deb
-does not: Tauri's deb bundler would put `externalBin` in `/usr/bin` as the generic
+and rpm do not: Tauri's Linux bundlers would put `externalBin` in `/usr/bin` as the generic
 `roves`, colliding with a roves-cli the user installed, so the Linux release build merges
-`src-tauri/tauri.deb.conf.json` (no `externalBin`, the sidecar as a `deb.files` entry in
-`/usr/lib/roves-packmaster/`) and the app, recognizing its deb install through Tauri's
-bundle-type stamp (`tauri::utils::platform::bundle_type`), runs that copy and writes
-releases to the per-user folder. `release.yml`
-checks the layouts before uploading — a silent install of the NSIS installer into a scratch
-folder (both executables present, `roves.exe` identical to the pinned sidecar) and the
-`.deb`'s extracted contents (only `roves-packmaster` in `usr/bin`, the identical sidecar in
-`usr/lib/roves-packmaster`, the deb stamp in the packaged binary and not in the portable one)
-— and creates the release as a draft: the final `publish` job
-makes it public (and latest) only once all five assets are attached, so the wiki's
+`src-tauri/tauri.linux-packages.conf.json` (no `externalBin`, the sidecar as a
+`deb.files`/`rpm.files` entry in `/usr/lib/roves-packmaster/`, one shared config) and the
+app, recognizing its deb or rpm install through Tauri's bundle-type stamp
+(`tauri::utils::platform::bundle_type`, `roves_cli::installed_system_package`), runs that copy
+and writes releases to the per-user folder.
+
+Checked against the pinned Tauri sources (CLI 2.11.4 with tauri-bundler 2.9.4, tauri-utils
+2.9.3, rpm crate 0.16.0): one `tauri build --bundles deb,rpm` stamps the main binary once per
+package type (`__TAURI_BUNDLE_TYPE_VAR_DEB`/`_RPM`) and restores it between packages and
+afterwards, so the portable zip carries no stamp; the rpm bundler installs `rpm.files` with
+the source file's permissions (hence the `chmod +x` before the build), names the package
+`roves-packmaster` (kebab-cased product name), and gets its WebKitGTK/GTK requirements as
+soname provides from Tauri's CLI, not from our config. On macOS `--bundles app,dmg` makes the
+DMG from the `.app` of the same run, which is also zipped; nothing is built twice.
+
+`release.yml` checks the layouts before uploading — a silent install of the NSIS installer
+into a scratch folder (both executables present, `roves.exe` identical to the pinned sidecar),
+the `.deb`'s extracted contents (only `roves-packmaster` in `usr/bin`, the identical sidecar in
+`usr/lib/roves-packmaster`, the deb stamp in the packaged binary and not in the portable one),
+a real `dnf install` of the `.rpm` in a `fedora:latest` container (dependencies resolved, no
+missing library in `ldd`, both files owned by the package and passing `rpm -V`, no
+`/usr/bin/roves`, the sidecar reporting the pinned roves-cli version, the rpm stamp) and the
+DMG mounted read-only with `hdiutil` (the app executable, the identical sidecar, the
+*Applications* link) — and creates the release as a draft: the final `publish` job
+makes it public (and latest) only once all seven assets are attached, so the wiki's
 `latest` links never hit a release with missing downloads. Publish the Packmaster release
 before deploying wiki changes that link new asset names.
+
+A manual run of `release.yml` (*Run workflow*, `workflow_dispatch`) is a packaging dry run:
+the same builds and checks on all three platforms, the packages kept as the
+`packmaster-release-dry-run-<os>` workflow artifacts; it creates, uploads and publishes nothing.
 
 ### Code signing (not configured yet)
 

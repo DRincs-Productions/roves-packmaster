@@ -37,14 +37,14 @@ fn emit_progress(app: &AppHandle, platform: &str, phase: &str, fraction: f64) {
 }
 
 /// Where generated releases go: `release/` next to Packmaster's executable (the portable
-/// zips, and the per-user Windows installer under `%LOCALAPPDATA%`). The installed `.deb`
-/// (`roves_cli::installed_deb()`) always uses `Roves Packmaster/release` in the user's
+/// zips, and the per-user Windows installer under `%LOCALAPPDATA%`). The installed `.deb`/`.rpm`
+/// (`roves_cli::installed_system_package()`) always uses `Roves Packmaster/release` in the user's
 /// Documents (else home) folder: its executable is in `/usr/bin`, and `/usr/bin/release` may
 /// even exist and be unwritable, so `create_dir_all` succeeding proves nothing there. The
 /// same per-user folder is the fallback when the folder next to the executable can't be
 /// created.
 fn release_dir(app: &AppHandle) -> Result<PathBuf, String> {
-    if !roves_cli::installed_deb() {
+    if !roves_cli::installed_system_package() {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         let beside = exe
             .parent()

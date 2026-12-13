@@ -7,6 +7,11 @@
         "files": {
           "/usr/lib/roves-packmaster/roves": "binaries/roves-x86_64-unknown-linux-gnu"
         }
+      },
+      "rpm": {
+        "files": {
+          "/usr/lib/roves-packmaster/roves": "binaries/roves-x86_64-unknown-linux-gnu"
+        }
       }
     }
   }
