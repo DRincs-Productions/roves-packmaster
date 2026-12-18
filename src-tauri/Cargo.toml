@@ -2,7 +2,8 @@
 name = "roves-packmaster"
 version = "0.1.10"
 description = "A Tauri App"
-authors = ["you"]
+authors = ["DRincs Productions"]
+license = "MPL-2.0"
 edition = "2021"
 
 # roves-packmaster lives inside the main Roves engine repo's own directory tree, which has its own

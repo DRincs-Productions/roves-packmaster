@@ -167,6 +167,14 @@
 			"enableLabel": "Précompiler les effets du jeu au démarrage",
 			"hint": "Cela a un coût à chaque lancement : le lecteur analyse les effets du jeu et les prépare à chaque démarrage, en utilisant du temps processeur. Laissez-la désactivée si votre jeu ne montre pas cette saccade. Windows uniquement pour l'instant."
 		},
+		"splash": {
+			"title": "Écran de chargement",
+			"description": "Par défaut, le jeu s'ouvre avec l'écran de chargement de Roves. Choisissez un fichier JS ou TS écrit avec defineSplash de @drincs/roves-api/splash pour afficher le vôtre : gardez le chargement Roves puis votre logo, ou remplacez-le entièrement. Les images qu'il importe sont incluses dans le paquet.",
+			"fileLabel": "Fichier de l'écran de chargement",
+			"hint": "Bureau uniquement. Le package.json du jeu doit être trouvé (voir Mods et DLC) et @drincs/roves-api installé dans le projet du jeu.",
+			"none": "Écran de chargement de Roves",
+			"browseTitle": "Choisir le fichier de l'écran de chargement"
+		},
 		"mods": {
 			"title": "Mods et DLC",
 			"description": "Si les joueurs peuvent ajouter des mods à ce jeu, et les DLC officiels livrés avec lui. Les deux nécessitent le package.json du jeu, qui donne son nom et sa version.",

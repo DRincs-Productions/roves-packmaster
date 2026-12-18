@@ -461,6 +461,18 @@ function ConfigureView() {
     }
   };
 
+  const handleBrowseSplash = async () => {
+    const path = await open({
+      directory: false,
+      multiple: false,
+      title: t("configure.splash.browseTitle"),
+      filters: [{ name: "JS/TS", extensions: ["ts", "tsx", "js", "jsx", "mjs", "mts"] }],
+    });
+    if (typeof path === "string") {
+      updateSettings({ splash: { path } });
+    }
+  };
+
   const handleGenerateClick = () => {
     if (steamAppIdInvalid) {
       setShowSteamAppIdError(true);
@@ -1314,6 +1326,38 @@ function ConfigureView() {
                 />
               </div>
               <p className="text-muted-foreground text-xs">{t("configure.effects.hint")}</p>
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem
+            value="splash"
+            className="rounded-xl border bg-card px-4 shadow-xs ring-1 ring-foreground/10"
+          >
+            <AccordionTrigger>{t("configure.splash.title")}</AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-3">
+              <p className="text-muted-foreground text-sm">{t("configure.splash.description")}</p>
+              <div className="flex flex-col gap-1.5">
+                <Label>{t("configure.splash.fileLabel")}</Label>
+                <div className="flex items-center gap-2">
+                  <Button type="button" variant="outline" onClick={handleBrowseSplash}>
+                    <File />
+                    {t("common.browse")}
+                  </Button>
+                  <span className="truncate text-muted-foreground text-xs">
+                    {settings.splash.path ?? t("configure.splash.none")}
+                  </span>
+                  {settings.splash.path && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => updateSettings({ splash: { path: null } })}
+                    >
+                      {t("configure.icon.clear")}
+                    </Button>
+                  )}
+                </div>
+              </div>
+              <p className="text-muted-foreground text-xs">{t("configure.splash.hint")}</p>
             </AccordionContent>
           </AccordionItem>
           <AccordionItem

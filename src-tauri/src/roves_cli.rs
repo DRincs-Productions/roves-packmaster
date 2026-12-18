@@ -52,6 +52,8 @@ pub struct BundleRequest<'a> {
     /// `--project-dir`: the game's project folder (default: the nearest `package.json` above
     /// the content dir).
     pub project_dir: Option<&'a Path>,
+    /// `--splash`: the game's custom startup screen module.
+    pub splash: Option<&'a Path>,
 }
 
 /// The fields of roves-cli's `--json` result that Packmaster uses.
@@ -159,6 +161,10 @@ pub fn bundle_args(request: &BundleRequest) -> Vec<OsString> {
     if let Some(project_dir) = request.project_dir {
         args.push("--project-dir".into());
         args.push(project_dir.into());
+    }
+    if let Some(splash) = request.splash {
+        args.push("--splash".into());
+        args.push(splash.into());
     }
     args
 }
@@ -319,6 +325,7 @@ mod tests {
             no_mods: false,
             dlc: &[],
             project_dir: None,
+            splash: None,
         }
     }
 
@@ -376,6 +383,15 @@ mod tests {
         assert!(strings(bundle_args(&mcp)).contains(&"--enable-mcp".to_string()));
         let effects = BundleRequest { precompile_effects: true, ..request(content, out, cache) };
         assert!(strings(bundle_args(&effects)).ends_with(&["300MB".to_string(), "--precompile-effects".into()]));
+    }
+
+    #[test]
+    fn splash_argument() {
+        let (content, out, cache) = (Path::new("dist"), Path::new("out"), Path::new("cache"));
+        assert!(!strings(bundle_args(&request(content, out, cache))).iter().any(|a| a == "--splash"));
+        let splash = Path::new("src/splash.ts");
+        let with = BundleRequest { splash: Some(splash), ..request(content, out, cache) };
+        assert!(strings(bundle_args(&with)).ends_with(&["--splash".to_string(), "src/splash.ts".into()]));
     }
 
     #[test]

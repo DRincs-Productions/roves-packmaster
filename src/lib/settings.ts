@@ -142,6 +142,13 @@ export interface IconSettings {
   path: string | null;
 }
 
+/** Custom startup screen of the desktop packages (`roves bundle --splash`; see the wiki page
+ * "Custom startup screen"): a JS/TS module written with `defineSplash` of
+ * `@drincs/roves-api/splash`. `null`: the Roves loading screen. */
+export interface SplashSettings {
+  path: string | null;
+}
+
 export interface ReleaseInfo {
   name: string;
   version: string;
@@ -161,6 +168,7 @@ export interface PackmasterSettings {
   icon: IconSettings;
   content: ContentSettings;
   mods: ModsSettings;
+  splash: SplashSettings;
   /** The last add-on folder opened successfully on the "Mods & DLC" screen (src/routes/mods.tsx):
    * proposed again on the next launch and used as the folder dialog's starting point. `null`
    * until one is opened. */
@@ -207,6 +215,9 @@ export const defaultSettings: PackmasterSettings = {
     allowMods: true,
     dlc: [],
     projectDir: null,
+  },
+  splash: {
+    path: null,
   },
   addonDir: null,
 };
@@ -266,6 +277,7 @@ export async function loadSettings(): Promise<PackmasterSettings> {
     icon: { ...defaultSettings.icon, ...stored.icon },
     content: { ...defaultSettings.content, ...stored.content },
     mods: { ...defaultSettings.mods, ...stored.mods },
+    splash: { ...defaultSettings.splash, ...stored.splash },
     // Missing in settings saved before the Mods & DLC folder was remembered.
     addonDir: typeof stored.addonDir === "string" ? stored.addonDir : defaultSettings.addonDir,
   };

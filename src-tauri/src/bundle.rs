@@ -321,6 +321,7 @@ async fn build_desktop(
         no_mods: !settings.mods.allow_mods,
         dlc: &settings.mods.dlc,
         project_dir: settings.mods.project_dir.as_deref().filter(|dir| !dir.trim().is_empty()).map(Path::new),
+        splash: settings.splash.path.as_deref().filter(|path| !path.trim().is_empty()).map(Path::new),
     };
     let result = roves_cli::bundle(&request, |stage, fraction| match stage {
         "downloading" => emit_progress(app, id, "downloading", fraction),

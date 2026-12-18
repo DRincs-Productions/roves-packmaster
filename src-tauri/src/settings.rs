@@ -171,6 +171,16 @@ pub struct PackmasterSettings {
     pub content: ContentSettings,
     #[serde(default)]
     pub mods: ModsSettings,
+    #[serde(default)]
+    pub splash: SplashSettings,
+}
+
+/// Custom startup screen (mirrors `src/lib/settings.ts`'s `SplashSettings`): `roves bundle
+/// --splash <module>`. Absent in older stored settings: the Roves loading screen.
+#[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct SplashSettings {
+    pub path: Option<String>,
 }
 
 impl PortableSettings {

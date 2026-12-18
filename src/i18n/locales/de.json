@@ -167,6 +167,14 @@
 			"enableLabel": "Effekte des Spiels beim Start vorkompilieren",
 			"hint": "Das kostet bei jedem Start: Der Player analysiert die Effekte des Spiels und bereitet sie bei jedem Spielstart vor, was CPU-Zeit braucht. Lass es aus, solange dein Spiel dieses Ruckeln nicht zeigt. Vorerst nur unter Windows."
 		},
+		"splash": {
+			"title": "Ladebildschirm",
+			"description": "Standardmäßig startet das Spiel mit dem Roves-Ladebildschirm. Wähle eine JS- oder TS-Datei, die mit defineSplash aus @drincs/roves-api/splash geschrieben ist, um deinen eigenen zu zeigen: zuerst das Roves-Laden und dann dein Logo, oder einen komplett eigenen. Die importierten Bilder werden ins Paket aufgenommen.",
+			"fileLabel": "Ladebildschirm-Datei",
+			"hint": "Nur Desktop. Die package.json des Spiels muss gefunden werden (siehe Mods & DLC) und @drincs/roves-api muss im Spielprojekt installiert sein.",
+			"none": "Roves-Ladebildschirm",
+			"browseTitle": "Ladebildschirm-Datei wählen"
+		},
 		"mods": {
 			"title": "Mods und DLC",
 			"description": "Ob Spieler diesem Spiel Mods hinzufügen können, und die offiziellen DLC, die mit ihm ausgeliefert werden. Beides braucht die package.json des Spiels, die seinen Namen und seine Version angibt.",

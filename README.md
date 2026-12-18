@@ -82,6 +82,10 @@ same as the portable/installable paths above.
   masks, blend modes) and the Windows player prepares their GPU pipelines at every launch, so a
   game with heavy effects does not stutter the first time it draws them. It costs CPU time at
   every launch; turn it on only for a game that shows that stutter.
+- **Loading screen (Advanced)**: empty by default (the Roves startup screen). A JS/TS file
+  written with `defineSplash` from `@drincs/roves-api/splash` is passed as roves-cli
+  `--splash`, which bundles it with its images into `game/roves-splash/`. Needs the game's
+  `package.json` and player v0.10.1 or later.
 
 ## What it does
 
@@ -106,7 +110,7 @@ same as the portable/installable paths above.
      package and writes a `steam_appid.txt` next to the packaged executable; see "Status"
      above), AI interaction (the players' local MCP bridge, see "Desktop
      packages"), Game content (archives or loose files, compression, archive size),
-     Precompiled effects and Mods
+     Precompiled effects, Loading screen and Mods
      and DLC (see below).
    - **Mobile (Android, experimental)** — builds a real, installable `.apk` alongside your
      desktop release, downloading a JRE and the Android SDK on first use (no NDK needed, no
@@ -381,3 +385,7 @@ removed at the end of the job.
 ## Recommended IDE Setup
 
 [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+
+## License
+
+[MPL-2.0](LICENSE)

@@ -167,6 +167,14 @@
 			"enableLabel": "启动时预编译游戏效果",
 			"hint": "每次启动都有开销:播放器每次启动游戏时都会分析并准备这些效果,占用 CPU 时间。除非游戏出现这种卡顿,否则请保持关闭。目前仅适用于 Windows。"
 		},
+		"splash": {
+			"title": "加载画面",
+			"description": "默认情况下，游戏以 Roves 加载画面启动。选择一个用 @drincs/roves-api/splash 的 defineSplash 编写的 JS 或 TS 文件即可显示你自己的画面：先显示 Roves 加载再显示你的标志，或完全替换。它导入的图片会被打包。",
+			"fileLabel": "加载画面文件",
+			"hint": "仅限桌面。需要能找到游戏的 package.json（参见 Mod 与 DLC），并在游戏项目中安装 @drincs/roves-api。",
+			"none": "Roves 加载画面",
+			"browseTitle": "选择加载画面文件"
+		},
 		"mods": {
 			"title": "模组和 DLC",
 			"description": "玩家能否为此游戏添加模组，以及随游戏发布的官方 DLC。两者都需要游戏的 package.json，其中提供游戏的名称和版本。",
