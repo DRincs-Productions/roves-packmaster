@@ -64,13 +64,13 @@ same as the portable/installable paths above.
   sample game's icon is never carried over (the base `play.exe` carries it, so its main icon
   group is always replaced).
 - **AI interaction (MCP, Advanced)**: off by default. When on, every desktop output is built
-  from the engine's MCP-enabled development package (`roves_shell_<platform>_mcp.zip`) and
+  from the engine's MCP-enabled package (`roves_shell_<platform>_mcp.zip`) and
   named `<name>_<platform>_mcp.zip`; an AI agent or IDE connected over MCP can then read the
   running game's state and console, run JavaScript in the page, click, press keys and type
   (needs Node.js 20+, see `mcp/README.md` in the package). The `mcp/` folder sits next to
   `game/`: next to `play.exe` on Windows, in `<name>.app/Contents/Resources/` on macOS, next
-  to the executable on Linux. Never ship these packages to players: any program running as
-  your user account can control the game through them. It can't be combined with Steam (no
+  to the executable on Linux. Any program running as your user account can control the game
+  through the bridge. MCP is recommended for testing and can also be enabled in desktop releases. It can't be combined with Steam (no
   such engine package). When off, the package contains no `mcp/` folder.
 - **Game content (Advanced)**: how the game is stored in `game/` (roves-cli `--content-layout`,
   `--compression-level`, `--max-archive-size`). *Archives* (default) packs it into
