@@ -196,6 +196,7 @@
 		"title": "正在生成你的发行版…",
 		"phase": {
 			"checking": "正在检查 {{platform}} 的可用性…",
+			"converting": "正在转换 MP4 文件…",
 			"downloading": "正在下载 {{platform}} 播放器…",
 			"assembling": "正在组装 {{platform}} 软件包…",
 			"zipping": "正在打包 {{platform}} 版本…",
@@ -209,6 +210,18 @@
 			"generating-project": "正在生成 Xcode 项目…",
 			"signing": "正在签名 iOS 应用…",
 			"building": "正在构建 iOS 应用…"
+		},
+		"mp4": {
+			"title": "发现 MP4 文件",
+			"found": "由于编解码器的原因，桌面播放器无法播放以下文件：",
+			"convert": "Packmaster 可以在安装包中转换它们。文件名、游戏和您的文件夹都不会改变。较长的视频可能需要几分钟。",
+			"ffmpeg": "转换需要 ffmpeg，但此电脑上没有。Packmaster 可以立即安装（下载 {{size}} MB）。",
+			"advice": "不建议在游戏中使用 MP4。最好在构建游戏时将视频和音频转换为最合适的格式，例如使用 AssetPack。",
+			"link": "了解 AssetPack",
+			"install": "安装 ffmpeg 并转换",
+			"convertButton": "转换",
+			"skip": "不转换直接打包",
+			"more": "以及另外 {{count}} 个"
 		},
 		"doneTitle": "发行版已就绪",
 		"doneDescription": "Packmaster 已将所有内容保存到 {{folder}} 文件夹。",

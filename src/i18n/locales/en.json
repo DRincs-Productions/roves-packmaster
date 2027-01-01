@@ -196,6 +196,7 @@
 		"title": "Generating your release…",
 		"phase": {
 			"checking": "Checking {{platform}} availability…",
+			"converting": "Converting the MP4 files…",
 			"downloading": "Downloading the {{platform}} player…",
 			"assembling": "Assembling the {{platform}} package…",
 			"zipping": "Packaging the {{platform}} build…",
@@ -209,6 +210,18 @@
 			"generating-project": "Generating the Xcode project…",
 			"signing": "Signing your iOS app…",
 			"building": "Building your iOS app…"
+		},
+		"mp4": {
+			"title": "MP4 files found",
+			"found": "The desktop player cannot play these files, because of their codecs:",
+			"convert": "Packmaster can convert them in the package. Their names, your game and your folder stay the same. Long videos can take some minutes.",
+			"ffmpeg": "The conversion needs ffmpeg, which is not on this computer. Packmaster can install it now ({{size}} MB download).",
+			"advice": "MP4 is not recommended for games. It is better to convert videos and audio to the best format when you build the game, for example with AssetPack.",
+			"link": "About AssetPack",
+			"install": "Install ffmpeg and convert",
+			"convertButton": "Convert",
+			"skip": "Package without converting",
+			"more": "and {{count}} more"
 		},
 		"doneTitle": "Your release is ready",
 		"doneDescription": "Packmaster saved everything to the {{folder}} folder.",

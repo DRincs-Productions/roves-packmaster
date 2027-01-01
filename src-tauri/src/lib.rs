@@ -101,6 +101,7 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::new().build())
         .manage(mods::DevState::default())
         .invoke_handler(tauri::generate_handler![
+            bundle::check_media,
             bundle::generate_release,
             bundle::check_shell_availability,
             check_installer_availability,

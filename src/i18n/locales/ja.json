@@ -196,6 +196,7 @@
 		"title": "リリースを生成しています…",
 		"phase": {
 			"checking": "{{platform}} の利用可否を確認しています…",
+			"converting": "MP4ファイルを変換しています…",
 			"downloading": "{{platform}} プレイヤーをダウンロード中…",
 			"assembling": "{{platform}} 用パッケージを組み立てています…",
 			"zipping": "{{platform}} 用ビルドをパッケージ化しています…",
@@ -209,6 +210,18 @@
 			"generating-project": "Xcode プロジェクトを生成中…",
 			"signing": "iOS アプリに署名中…",
 			"building": "iOS アプリをビルド中…"
+		},
+		"mp4": {
+			"title": "MP4ファイルが見つかりました",
+			"found": "デスクトッププレイヤーは、コーデックが原因で次のファイルを再生できません:",
+			"convert": "Packmasterはパッケージ内でこれらを変換できます。ファイル名、ゲーム、元のフォルダーは変わりません。長い動画は数分かかることがあります。",
+			"ffmpeg": "変換にはffmpegが必要ですが、このコンピューターにはありません。Packmasterが今すぐインストールできます(ダウンロード {{size}} MB)。",
+			"advice": "ゲームでのMP4の使用は推奨されません。AssetPackなどを使い、ゲームのビルド時に動画と音声を最適な形式へ変換することをおすすめします。",
+			"link": "AssetPackについて",
+			"install": "ffmpegをインストールして変換",
+			"convertButton": "変換",
+			"skip": "変換せずに作成",
+			"more": "ほか {{count}} 件"
 		},
 		"doneTitle": "リリースの準備ができました",
 		"doneDescription": "Packmaster はすべてを {{folder}} フォルダーに保存しました。",

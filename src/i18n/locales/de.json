@@ -196,6 +196,7 @@
 		"title": "Release wird generiert…",
 		"phase": {
 			"checking": "Verfügbarkeit für {{platform}} wird geprüft…",
+			"converting": "MP4-Dateien werden umgewandelt…",
 			"downloading": "{{platform}}-Player wird heruntergeladen…",
 			"assembling": "Paket für {{platform}} wird zusammengestellt…",
 			"zipping": "Build für {{platform}} wird verpackt…",
@@ -209,6 +210,18 @@
 			"generating-project": "Xcode-Projekt wird erstellt…",
 			"signing": "iOS-App wird signiert…",
 			"building": "iOS-App wird erstellt…"
+		},
+		"mp4": {
+			"title": "MP4-Dateien gefunden",
+			"found": "Der Desktop-Player kann diese Dateien wegen ihrer Codecs nicht abspielen:",
+			"convert": "Packmaster kann sie im Paket umwandeln. Die Namen, dein Spiel und dein Ordner bleiben gleich. Lange Videos können einige Minuten dauern.",
+			"ffmpeg": "Für die Umwandlung wird ffmpeg benötigt, das auf diesem Computer fehlt. Packmaster kann es jetzt installieren (Download: {{size}} MB).",
+			"advice": "MP4 ist für Spiele nicht empfohlen. Besser ist es, Videos und Audio beim Erstellen des Spiels in das beste Format umzuwandeln, zum Beispiel mit AssetPack.",
+			"link": "Mehr zu AssetPack",
+			"install": "ffmpeg installieren und umwandeln",
+			"convertButton": "Umwandeln",
+			"skip": "Ohne Umwandlung erstellen",
+			"more": "und {{count}} weitere"
 		},
 		"doneTitle": "Dein Release ist bereit",
 		"doneDescription": "Packmaster hat alles im Ordner {{folder}} gespeichert.",

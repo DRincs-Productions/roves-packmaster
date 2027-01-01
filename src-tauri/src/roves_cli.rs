@@ -54,6 +54,9 @@ pub struct BundleRequest<'a> {
     pub project_dir: Option<&'a Path>,
     /// `--splash`: the game's custom startup screen module.
     pub splash: Option<&'a Path>,
+    /// Convert the MP4 files the player cannot play, installing ffmpeg if there is none
+    /// (`--install-ffmpeg`); `false`: package them as they are (`--no-convert-mp4`).
+    pub convert_mp4: bool,
 }
 
 /// The fields of roves-cli's `--json` result that Packmaster uses.
@@ -122,6 +125,7 @@ pub fn bundle_args(request: &BundleRequest) -> Vec<OsString> {
     push("--name", &request.name);
     push("--out-dir", &request.out_dir);
     push("--shell-version", &request.shell_version);
+    args.push(if request.convert_mp4 { "--install-ffmpeg" } else { "--no-convert-mp4" }.into());
     if let Some(app_id) = request.steam_app_id {
         args.push("--steam".into());
         args.push("--steam-app-id".into());
@@ -293,6 +297,17 @@ pub async fn bundle_with(
     parse_result(&output.stdout)
 }
 
+/// `roves check-media --json`: the MP4 files the player cannot play and the ffmpeg to convert
+/// them (`src/lib/media.ts`).
+pub async fn check_media(content_dir: &Path, cache_dir: &Path) -> Result<serde_json::Value, String> {
+    let args = vec!["check-media".into(), "--json".into(), "--content-dir".into(), content_dir.into()];
+    let output = run_with(&sidecar_path()?, args, Some(cache_dir), |_, _| {}).await?;
+    if !output.success {
+        return Err(output.failure());
+    }
+    serde_json::from_str(output.stdout.trim()).map_err(|e| format!("unexpected roves-cli output: {e}"))
+}
+
 /// `bundle_with` the bundled sidecar.
 pub async fn bundle(
     request: &BundleRequest<'_>,
@@ -326,6 +341,7 @@ mod tests {
             dlc: &[],
             project_dir: None,
             splash: None,
+            convert_mp4: true,
         }
     }
 
@@ -340,7 +356,7 @@ mod tests {
             strings(bundle_args(&request(content, out, cache))),
             [
                 "bundle", "--json", "--progress", "json", "--platform", "windows", "--content-dir", "dist", "--name",
-                "my_game", "--out-dir", "out", "--shell-version", "v0.9.0", "--no-extract",
+                "my_game", "--out-dir", "out", "--shell-version", "v0.9.0", "--install-ffmpeg", "--no-extract",
                 "--compression-level", "0", "--max-archive-size", "300MB"
             ]
         );
@@ -379,6 +395,9 @@ mod tests {
             "--max-archive-size".into(),
             "1000MB".into()
         ]));
+        let as_is = BundleRequest { convert_mp4: false, ..request(content, out, cache) };
+        let args = strings(bundle_args(&as_is));
+        assert!(args.contains(&"--no-convert-mp4".to_string()) && !args.contains(&"--install-ffmpeg".to_string()));
         let mcp = BundleRequest { mcp: true, ..request(content, out, cache) };
         assert!(strings(bundle_args(&mcp)).contains(&"--enable-mcp".to_string()));
         let effects = BundleRequest { precompile_effects: true, ..request(content, out, cache) };

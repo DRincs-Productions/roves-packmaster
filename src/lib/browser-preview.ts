@@ -99,6 +99,12 @@ export function installBrowserPreview() {
           return { configured: false, certificateP12Path: null, teamId: null };
         case "shell_cache_size":
           return 0;
+        case "check_media":
+          return {
+            files: [{ path: "assets/intro.mp4", codecs: ["H.264", "AAC"] }],
+            ffmpeg: null,
+            downloadSize: 29_581_307,
+          };
         case "generate_release":
           return "/preview/release";
         case "plugin:opener|open_path":

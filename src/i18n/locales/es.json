@@ -196,6 +196,7 @@
 		"title": "Generando tu versión…",
 		"phase": {
 			"checking": "Comprobando disponibilidad para {{platform}}…",
+			"converting": "Convirtiendo los archivos MP4…",
 			"downloading": "Descargando el reproductor de {{platform}}…",
 			"assembling": "Ensamblando el paquete de {{platform}}…",
 			"zipping": "Empaquetando la build de {{platform}}…",
@@ -209,6 +210,18 @@
 			"generating-project": "Generando el proyecto de Xcode…",
 			"signing": "Firmando tu app de iOS…",
 			"building": "Compilando tu app de iOS…"
+		},
+		"mp4": {
+			"title": "Se encontraron archivos MP4",
+			"found": "El reproductor de escritorio no puede reproducir estos archivos por sus códecs:",
+			"convert": "Packmaster puede convertirlos en el paquete. Los nombres, tu juego y tu carpeta no cambian. Los vídeos largos pueden tardar unos minutos.",
+			"ffmpeg": "La conversión necesita ffmpeg, que no está en este ordenador. Packmaster puede instalarlo ahora (descarga de {{size}} MB).",
+			"advice": "No se recomienda usar MP4 en los juegos. Es mejor convertir los vídeos y el audio al mejor formato al compilar el juego, por ejemplo con AssetPack.",
+			"link": "Ver AssetPack",
+			"install": "Instalar ffmpeg y convertir",
+			"convertButton": "Convertir",
+			"skip": "Empaquetar sin convertir",
+			"more": "y {{count}} más"
 		},
 		"doneTitle": "Tu versión está lista",
 		"doneDescription": "Packmaster guardó todo en la carpeta {{folder}}.",

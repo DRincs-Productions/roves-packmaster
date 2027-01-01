@@ -196,6 +196,7 @@
 		"title": "릴리스를 생성하는 중…",
 		"phase": {
 			"checking": "{{platform}} 사용 가능 여부 확인 중…",
+			"converting": "MP4 파일 변환 중…",
 			"downloading": "{{platform}} 플레이어 다운로드 중…",
 			"assembling": "{{platform}} 패키지 조립 중…",
 			"zipping": "{{platform}} 빌드 패키징 중…",
@@ -209,6 +210,18 @@
 			"generating-project": "Xcode 프로젝트 생성 중…",
 			"signing": "iOS 앱 서명 중…",
 			"building": "iOS 앱 빌드 중…"
+		},
+		"mp4": {
+			"title": "MP4 파일이 발견되었습니다",
+			"found": "데스크톱 플레이어는 코덱 때문에 다음 파일을 재생할 수 없습니다:",
+			"convert": "Packmaster가 패키지 안에서 변환할 수 있습니다. 파일 이름, 게임, 원본 폴더는 그대로 유지됩니다. 긴 동영상은 몇 분 걸릴 수 있습니다.",
+			"ffmpeg": "변환에는 ffmpeg가 필요하지만 이 컴퓨터에 없습니다. Packmaster가 지금 설치할 수 있습니다(다운로드 {{size}}MB).",
+			"advice": "게임에서 MP4 사용은 권장하지 않습니다. AssetPack 등을 사용해 게임을 빌드할 때 동영상과 오디오를 가장 적합한 형식으로 변환하는 것이 좋습니다.",
+			"link": "AssetPack 알아보기",
+			"install": "ffmpeg 설치 후 변환",
+			"convertButton": "변환",
+			"skip": "변환하지 않고 만들기",
+			"more": "외 {{count}}개"
 		},
 		"doneTitle": "릴리스가 준비되었습니다",
 		"doneDescription": "Packmaster가 모든 내용을 {{folder}} 폴더에 저장했습니다.",

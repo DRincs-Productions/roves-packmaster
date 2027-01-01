@@ -78,6 +78,13 @@ pub async fn check_shell_availability(platforms: Vec<String>, steam: bool, mcp: 
     results
 }
 
+/// The MP4 files of the game the desktop player cannot play; the frontend asks about them
+/// before `generate_release`.
+#[tauri::command]
+pub async fn check_media(app: AppHandle, content_dir: String) -> Result<serde_json::Value, String> {
+    roves_cli::check_media(Path::new(&content_dir), &shell::cache_root(&app)?).await
+}
+
 /// `name`/`version` come from the frontend's own "Release info" fields (configure.tsx) —
 /// derived from package.json but user-editable, so they're the actual source of truth for
 /// the generated filenames, not re-derived here.
@@ -87,6 +94,7 @@ pub async fn generate_release(
     settings: PackmasterSettings,
     name: String,
     version: String,
+    convert_mp4: bool,
 ) -> Result<String, String> {
     let source_dir = settings
         .source_dir
@@ -162,6 +170,7 @@ pub async fn generate_release(
                 mcp,
                 shell_version: &shell_version,
                 cache_dir: &cache_dir,
+                convert_mp4,
             },
         )
         .await;
@@ -277,6 +286,8 @@ struct DesktopTarget<'a> {
     shell_version: &'a str,
     /// The sidecar's download cache (`shell::cache_root`).
     cache_dir: &'a Path,
+    /// The user's answer about the game's MP4 files (`check_media`).
+    convert_mp4: bool,
 }
 
 /// `<stem>_<platform>.zip`; the MCP development package is `<stem>_<platform>_mcp.zip`, so it
@@ -322,8 +333,10 @@ async fn build_desktop(
         dlc: &settings.mods.dlc,
         project_dir: settings.mods.project_dir.as_deref().filter(|dir| !dir.trim().is_empty()).map(Path::new),
         splash: settings.splash.path.as_deref().filter(|path| !path.trim().is_empty()).map(Path::new),
+        convert_mp4: target.convert_mp4,
     };
     let result = roves_cli::bundle(&request, |stage, fraction| match stage {
+        "converting" => emit_progress(app, id, "converting", fraction * 0.3),
         "downloading" => emit_progress(app, id, "downloading", fraction),
         "assembling" => emit_progress(app, id, "assembling", 0.4),
         "extracting" => emit_progress(app, id, "zipping", 0.6),

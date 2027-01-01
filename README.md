@@ -5,7 +5,7 @@ The frontend and Rust packager read the same `src/lib/shell-version.txt` pin; th
 version and downloaded release cannot drift through separate version constants. The pin is
 the patch range v0.10.x: Packmaster uses the newest published v0.10.N player, so player fixes
 arrive without a new Packmaster release (v0.9.0 was the first CEF player release; v0.7.15 and
-older are Servo shells with a different layout). The roves-cli sidecar is pinned to 0.10.0
+older are Servo shells with a different layout). The roves-cli sidecar is pinned to 0.12.0
 (`src/lib/roves-cli-version.txt`).
 
 A desktop GUI for packaging a web-built game into [Roves](https://github.com/DRincs-Productions/roves)
@@ -86,6 +86,11 @@ same as the portable/installable paths above.
   written with `defineSplash` from `@drincs/roves-api/splash` is passed as roves-cli
   `--splash`, which bundles it with its images into `game/roves-splash/`. Needs the game's
   `package.json` and player v0.10.1 or later.
+
+**MP4 files**: when the build has MP4 or M4A files the desktop player cannot play (H.264, HEVC,
+AAC), Packmaster asks before packaging: convert them in the package with ffmpeg (which it can
+install, if missing) or package them as they are. It is roves-cli `check-media` plus
+`--install-ffmpeg` or `--no-convert-mp4`.
 
 ## What it does
 
