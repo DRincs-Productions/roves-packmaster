@@ -169,10 +169,10 @@
 		},
 		"splash": {
 			"title": "ロード画面",
-			"description": "既定では、ゲームは Roves のロード画面で起動します。@drincs/roves-api/splash の defineSplash で書いた JS または TS ファイルを選ぶと、独自の画面を表示できます。Roves のロードの後に自分のロゴを出すことも、完全に置き換えることもできます。インポートした画像はパッケージに含まれます。",
+			"description": "既定では、ゲームは package.json で宣言した画面 (roves.splash)、なければ Roves のロード画面で起動します。@drincs/roves-api/splash の defineSplash で書いた JS または TS ファイルを選ぶと、独自の画面を表示できます。Roves のロードの後に自分のロゴを出すことも、完全に置き換えることもできます。インポートした画像はパッケージに含まれます。",
 			"fileLabel": "ロード画面ファイル",
 			"hint": "デスクトップのみ。ゲームの package.json が見つかること（Mod と DLC を参照）と、ゲームプロジェクトに @drincs/roves-api がインストールされていることが必要です。",
-			"none": "Roves のロード画面",
+			"none": "package.json の画面、または Roves のロード画面",
 			"browseTitle": "ロード画面ファイルを選択"
 		},
 		"mods": {

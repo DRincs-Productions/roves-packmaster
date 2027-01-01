@@ -169,10 +169,10 @@
 		},
 		"splash": {
 			"title": "로딩 화면",
-			"description": "기본적으로 게임은 Roves 로딩 화면으로 시작합니다. @drincs/roves-api/splash 의 defineSplash 로 작성한 JS 또는 TS 파일을 선택하면 자신만의 화면을 보여줄 수 있습니다. Roves 로딩 후 로고를 보여주거나 완전히 바꿀 수 있습니다. 가져온 이미지는 패키지에 포함됩니다.",
+			"description": "기본적으로 게임은 package.json에 선언된 화면(roves.splash) 또는 Roves 로딩 화면으로 시작합니다. @drincs/roves-api/splash 의 defineSplash 로 작성한 JS 또는 TS 파일을 선택하면 자신만의 화면을 보여줄 수 있습니다. Roves 로딩 후 로고를 보여주거나 완전히 바꿀 수 있습니다. 가져온 이미지는 패키지에 포함됩니다.",
 			"fileLabel": "로딩 화면 파일",
 			"hint": "데스크톱 전용. 게임의 package.json 을 찾을 수 있어야 하며(모드 및 DLC 참고) 게임 프로젝트에 @drincs/roves-api 가 설치되어 있어야 합니다.",
-			"none": "Roves 로딩 화면",
+			"none": "package.json의 화면 또는 Roves 로딩 화면",
 			"browseTitle": "로딩 화면 파일 선택"
 		},
 		"mods": {

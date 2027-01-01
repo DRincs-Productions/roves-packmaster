@@ -169,10 +169,10 @@
 		},
 		"splash": {
 			"title": "加载画面",
-			"description": "默认情况下，游戏以 Roves 加载画面启动。选择一个用 @drincs/roves-api/splash 的 defineSplash 编写的 JS 或 TS 文件即可显示你自己的画面：先显示 Roves 加载再显示你的标志，或完全替换。它导入的图片会被打包。",
+			"description": "默认情况下，游戏以其 package.json 中声明的画面（roves.splash）启动，没有则使用 Roves 加载画面。选择一个用 @drincs/roves-api/splash 的 defineSplash 编写的 JS 或 TS 文件即可显示你自己的画面：先显示 Roves 加载再显示你的标志，或完全替换。它导入的图片会被打包。",
 			"fileLabel": "加载画面文件",
 			"hint": "仅限桌面。需要能找到游戏的 package.json（参见 Mod 与 DLC），并在游戏项目中安装 @drincs/roves-api。",
-			"none": "Roves 加载画面",
+			"none": "来自 package.json，或 Roves 加载画面",
 			"browseTitle": "选择加载画面文件"
 		},
 		"mods": {

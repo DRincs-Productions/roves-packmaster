@@ -169,10 +169,10 @@
 		},
 		"splash": {
 			"title": "Loading screen",
-			"description": "By default the game opens with the Roves loading screen. Pick a JS or TS file written with defineSplash from @drincs/roves-api/splash to show your own: keep the Roves loading and then your logo, or replace it completely. The images it imports are included in the package.",
+			"description": "By default the game opens with the screen its package.json declares (roves.splash), or with the Roves loading screen. Pick a JS or TS file written with defineSplash from @drincs/roves-api/splash to show your own: keep the Roves loading and then your logo, or replace it completely. The images it imports are included in the package.",
 			"fileLabel": "Loading screen file",
 			"hint": "Desktop only. The game's package.json must be found (see Mods & DLC) and @drincs/roves-api installed in the game project.",
-			"none": "Roves loading screen",
+			"none": "From package.json, or the Roves loading screen",
 			"browseTitle": "Choose the loading screen file"
 		},
 		"mods": {
